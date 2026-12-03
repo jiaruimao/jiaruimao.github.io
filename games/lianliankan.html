@@ -121,6 +121,8 @@ button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
   opacity: 0; transition: opacity .2s, transform .5s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, -80%); }
+.toast .spin { display: inline-block; font-size: 4rem; line-height: 1; font-family: "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; color: var(--accent); text-shadow: 2px 2px 0 var(--ink); animation: spin .7s linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .rules { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.6; margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -133,7 +135,6 @@ button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
     <h1>果园连连看</h1>
     <div class="stats">
       <div class="stat"><span>关卡</span><b id="lv">1</b></div>
-      <div class="stat"><span>本关变化</span><b id="md" style="font-family:var(--body);font-size:1rem">无</b></div>
       <div class="stat"><span>得分</span><b id="sc">0</b></div>
       <div class="stat"><span>最高</span><b id="best">0</b></div>
       <div class="stat"><span>剩余</span><b id="tm">0</b></div>
@@ -152,7 +153,6 @@ button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
     <button class="ctl" id="bSound" type="button">音效：开</button>
     <button class="ctl" id="bNew" type="button">重新开始</button>
   </div>
-  <p class="rules">点两个相同的水果，若能用不超过两个拐角的线连起来（线可以绕到棋盘外圈），就会消掉。连续 3 秒内消除算连击，加分更多；每连击 3 次，倒计时加 3 秒。</p>
 </div>
 
 <script>
@@ -281,8 +281,6 @@ function startLevel() {
   hints = 3; shuffles = 3; combo = 0; lastClear = 0;
   timeMax = 420 - (level - 1) * 15; timeLeft = timeMax;
   build(); hud(); hideOverlay();
-  $('md').textContent = modeFor(level) === 'none' ? '无' : MODE_NAME[modeFor(level)];
-  if (modeFor(level) !== 'none') setTimeout(() => toast(MODE_NAME[modeFor(level)]), 200);
   clearInterval(tick); tick = setInterval(step, 100);
 }
 
@@ -350,7 +348,7 @@ function clear(a, b, path) {
   score += 10 + combo * 5;
   if ((combo + 1) % 3 === 0) {
     timeLeft = Math.min(timeMax, timeLeft + 3);
-    toast(`连击 ×${combo + 1}  +3秒`);
+    toast(`连击 ×${combo + 1}`);
   } else if (combo >= 1) toast(`连击 ×${combo + 1}`);
   beep(660 + Math.min(combo, 8) * 60, 0.12);
   setTimeout(() => {
@@ -359,7 +357,7 @@ function clear(a, b, path) {
     gravity(); refreshFaces();
     left -= 2; busy = false; hud();
     if (left === 0) return win();
-    if (!findMove()) { doShuffle(); toast('无路可走，自动重排'); }
+    if (!findMove()) { doShuffle(); toast('<span class="spin">&#x267B;&#xFE0E;</span>', true); }
   }, 90);
 }
 
@@ -411,8 +409,8 @@ function hudTime() {
   $('tbar').classList.toggle('low', timeLeft < 30);
 }
 let toastT;
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+function toast(msg, html) {
+  const t = $('toast'); if (html) t.innerHTML = msg; else t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 700);
 }
 function showOverlay(html, onGo) {
@@ -431,7 +429,7 @@ $('bShuf').onclick = () => { if (shuffles <= 0 || paused || over || busy) return
 $('bPause').onclick = () => {
   if (over) return;
   paused = !paused; $('bPause').textContent = paused ? '继续' : '暂停';
-  if (paused) showOverlay(`<h2>已暂停</h2><p>棋盘先盖起来，回来接着玩。</p><button class="ctl primary" id="go">继续</button>`, () => $('bPause').click());
+  if (paused) showOverlay(`<h2>已暂停</h2><button class="ctl primary" id="go">继续</button>`, () => $('bPause').click());
   else hideOverlay();
 };
 $('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = '音效：' + (soundOn ? '开' : '关'); };
@@ -450,6 +448,9 @@ function beep(f, d) {
 }
 
 newGame();
+paused = true;
+showOverlay(`<h2>游戏须知</h2><p style="text-align:left">点两个相同的水果，若能用不超过两个拐角的线连起来（线可以绕到棋盘外圈），就会消掉。连续 3 秒内消除算连击，加分更多；每连击 3 次，倒计时加 3 秒。</p>
+  <button class="ctl primary" id="go">开始游戏</button>`, () => { paused = false; hideOverlay(); });
 })();
 </script>
 
