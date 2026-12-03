@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life | Jiarui Mao</title>
+<link rel="icon" type="image/png" href="img/favicon.png?v=2">
+<link rel="alternate icon" type="image/svg+xml" href="img/favicon.svg?v=2">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Redaction+35:wght@400;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#27187E; --blue:#74A2FC; --accent:#FF5E00; --frame:#B0C6FF; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: 40px 20px; font-family: 'IBM Plex Sans', sans-serif; color: #000;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 50%, #dbe5ff 78%, #B0C6FF 100%);
+}
+.panel { position: relative; z-index: 1; width: min(760px, 100%); padding: 40px 40px 44px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 6px double var(--frame); box-shadow: 0 10px 40px rgba(39,24,126,0.10); }
+.kicker { font-family: 'Redaction 35', serif; font-size: 1rem; color: #5f8df0; margin-bottom: 6px; }
+h1 { font-family: 'Jersey 20', sans-serif; font-size: 3.6rem; font-weight: 400; letter-spacing: .03em; line-height: 1; color: var(--accent); margin-bottom: 26px; }
+.menu { list-style: none; display: flex; flex-direction: column; border-top: 2px solid var(--navy); }
+.row { display: grid; grid-template-columns: 2.2rem 64px 1fr auto; align-items: center; gap: 18px; padding: 12px 6px; border-bottom: 2px solid var(--navy); color: var(--navy); text-decoration: none; transition: background .12s, padding .12s; }
+.row:hover, .row:focus-visible { background: var(--navy); color: #fff; padding-left: 14px; outline: none; }
+.row .no { font-family: 'IBM Plex Mono', monospace; font-size: .85rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.row img { width: 64px; height: 64px; object-fit: cover; object-position: center 35%; background: #fff; border: 2px solid var(--navy); }
+.row .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row .name { font-family: 'Jersey 20', sans-serif; font-size: 2rem; letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+.row .sub { font-size: .88rem; opacity: .75; }
+.row .arrow { font-family: 'Jersey 20', sans-serif; font-size: 1.8rem; transition: transform .15s; }
+.row:hover .arrow, .row:focus-visible .arrow { transform: translateX(6px); color: var(--accent); }
+.back { position: relative; z-index: 1; font-family: 'Jersey 20', sans-serif; font-size: 1.2rem; letter-spacing: .03em; color: var(--navy); text-decoration: none; text-transform: uppercase; }
+.back:hover { color: #5f8df0; }
+@media (max-width: 560px) {
+  .panel { padding: 28px 18px 30px; }
+  .row { grid-template-columns: 48px 1fr auto; gap: 12px; }
+  .row .no { display: none; }
+  .row img { width: 48px; height: 48px; }
+  .row .name { font-size: 1.6rem; }
+}
+#bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#bg-layer pre { position: absolute; top: 0; left: 0; margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; line-height: 1; white-space: pre; color: #27187E; opacity: 0.55; user-select: none; }
+</style>
+</head>
+<body>
+  <div id="bg-layer" aria-hidden="true"></div>
+  <main class="panel">
+    <div class="kicker">Beyond the lab</div>
+    <h1>Life</h1>
+    <ul class="menu">
+      <li><a class="row" href="pokemon.html"><span class="no">01</span><img src="img/lab/card1_ascii_thumb_day.png" alt=""><span class="txt"><span class="name">Pok&eacute;mon</span><span class="sub">Add me on Pok&eacute;mon GO</span></span><span class="arrow">&rarr;</span></a></li>
+      <li><a class="row" href="vinyl.html"><span class="no">02</span><img src="img/lab/card2_ascii_thumb_day.png" alt=""><span class="txt"><span class="name">Vinyl &amp; CDs</span><span class="sub">My record shelf</span></span><span class="arrow">&rarr;</span></a></li>
+      <li><a class="row" href="cycling.html"><span class="no">03</span><img src="img/lab/card3_ascii_thumb_day.png" alt=""><span class="txt"><span class="name">Cycling</span><span class="sub">Rides and routes</span></span><span class="arrow">&rarr;</span></a></li>
+      <li><a class="row" href="draw.html"><span class="no">04</span><img src="img/lab/card4_ascii_thumb_day.png" alt=""><span class="txt"><span class="name">Art &amp; Design</span><span class="sub">Drawings, characters and worlds</span></span><span class="arrow">&rarr;</span></a></li>
+      <li><a class="row" href="games.html"><span class="no">05</span><img src="img/lab/card5_games.svg" alt=""><span class="txt"><span class="name">Games</span><span class="sub">Little browser games</span></span><span class="arrow">&rarr;</span></a></li>
+    </ul>
+  </main>
+  <a class="back" href="index.html">&larr; Back to Jiarui Mao</a>
+<script src="js/surface_ascii.js"></script>
+<script src="js/surface_bg.js"></script>
+</body>
+</html>
