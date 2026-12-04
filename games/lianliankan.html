@@ -8,7 +8,7 @@
 <title>果园连连看</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=VT323&family=Antonio:wght@600&display=swap">
 <style>
 /* Layout: one-screen game — a mahjong-table felt board with ivory tiles, HUD strip above, controls below. */
 :root {
@@ -32,10 +32,10 @@
   --num: "VT323", ui-monospace, "SF Mono", monospace;
 }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
 body { margin: 0; }
 .back { font-family: var(--display); font-size: 1.1rem; color: var(--fg); text-decoration: none; text-shadow: 1px 1px 0 var(--ink); align-self: flex-start; }
 .back:hover { color: #fff; }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   background:
@@ -56,7 +56,7 @@ h1::after { content: " ✦"; color: #fff; text-shadow: 0 0 8px #fff; font-size: 
 h1 small { font-family: var(--body); font-size: 0.8rem; color: var(--muted); letter-spacing: 0.02em; margin-left: 8px; }
 .stats { display: flex; gap: 18px; font-family: var(--num); font-variant-numeric: tabular-nums; }
 .stat { display: flex; flex-direction: column; align-items: flex-end; }
-.stat span { font-family: var(--body); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; }
+.stat span { font-family: "Antonio", "Arial Narrow", sans-serif; font-weight: 600; font-size: 0.9rem; line-height: 1.2; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
 .stat b { font-size: 1.8rem; font-weight: 400; line-height: 1; text-shadow: 2px 2px 0 var(--ink); }
 .timebar { height: 16px; border: 2px solid var(--ink); background: #0a4f7e; padding: 2px; overflow: hidden; box-shadow: 3px 3px 0 rgba(11,84,134,.5); }
 .timebar i { display: block; height: 100%; width: 100%; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 13px); transform-origin: left; }
@@ -111,11 +111,20 @@ button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
   position: absolute; inset: 0; display: grid; place-items: center; z-index: 5;
   background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(4px);
 }
-.card { background: var(--panel); border: 3px solid var(--ink); border-radius: 0; padding: 22px 26px; text-align: center; max-width: min(340px, 90%); display: flex; flex-direction: column; gap: 10px; box-shadow: 6px 6px 0 var(--hint); }
-.card h2 { text-shadow: 2px 2px 0 var(--ink); }
+/* glossy aqua glass panel: white core, pale-blue rim glow, thin steel-blue edge */
+.card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 38%),
+    radial-gradient(ellipse 75% 70% at 50% 55%, #ffffff 0%, #ffffff 50%, #e3f4ff 75%, #b9e2fb 100%);
+  border: 2px solid #8fb4d4; border-radius: 14px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.95), inset 0 0 16px #a6d8f7, inset 0 -8px 14px rgba(110,185,235,.45), 0 4px 10px rgba(20,70,120,.35);
+  padding: 24px 28px; text-align: center; max-width: min(340px, 90%); display: flex; flex-direction: column; gap: 10px;
+  color: var(--ink);
+}
+.card h2 { color: var(--ink); }
 .card h2 { font-family: var(--display); font-weight: 400; font-size: 1.8rem; margin: 0; }
-.card p { margin: 0; color: var(--muted); line-height: 1.6; }
-.card .big { font-family: var(--num); font-size: 3rem; line-height: 1; color: var(--fg); text-shadow: 2px 2px 0 var(--ink); }
+.card p { margin: 0; color: #2d6690; line-height: 1.6; }
+.card .big { font-family: var(--num); font-size: 3rem; line-height: 1; color: var(--ink); }
 .toast {
   position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
   font-family: var(--display); font-size: 2rem; color: var(--accent); text-shadow: 0 2px 0 rgba(0,0,0,.35);
@@ -135,10 +144,10 @@ button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
   <header>
     <h1>果园连连看</h1>
     <div class="stats">
-      <div class="stat"><span>关卡</span><b id="lv">1</b></div>
-      <div class="stat"><span>得分</span><b id="sc">0</b></div>
-      <div class="stat"><span>最高</span><b id="best">0</b></div>
-      <div class="stat"><span>剩余</span><b id="tm">0</b></div>
+      <div class="stat"><span>Level</span><b id="lv">1</b></div>
+      <div class="stat"><span>Score</span><b id="sc">0</b></div>
+      <div class="stat"><span>Best</span><b id="best">0</b></div>
+      <div class="stat"><span>Time</span><b id="tm">0</b></div>
     </div>
   </header>
   <div class="timebar" id="tbar"><i id="tfill"></i></div>
