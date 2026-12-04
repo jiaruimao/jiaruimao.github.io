@@ -8,7 +8,7 @@
 <title>果园连连看</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=VT323&family=Antonio:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+SC&family=Audiowide&display=swap">
 <style>
 /* Layout: one-screen game — a mahjong-table felt board with ivory tiles, HUD strip above, controls below. */
 :root {
@@ -27,9 +27,9 @@
   --panel: #0f70aa;
   --line: #57bfe8;
   --danger: #ff5a4a;
-  --display: "ZCOOL QingKe HuangYou", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --num: "VT323", ui-monospace, "SF Mono", monospace;
+  --display: "Audiowide", "WDXL Lubrifont SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --body: "Audiowide", "WDXL Lubrifont SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --num: "Audiowide", ui-monospace, "SF Mono", monospace;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -38,16 +38,20 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
-  background:
-    linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 45%) var(--bg);
-  background-attachment: fixed; color: var(--fg); font-family: var(--body);
+  background: linear-gradient(180deg, #d4f1fc 0%, #9bd8f3 30%, #62c0ea 62%, #3eacdf 85%, #2fa3da 100%) fixed #62c0ea;
+  color: var(--fg); font-family: var(--body);
   min-height: 100%;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 14px 20px;
   -webkit-tap-highlight-color: transparent;
+}
+/* halftone dot band across the middle of the sky */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.42) 0 1.7px, transparent 2.2px) 0 0 / 13px 13px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, #000 45%, #000 58%, transparent 80%);
+  mask-image: linear-gradient(180deg, transparent 22%, #000 45%, #000 58%, transparent 80%);
 }
 .app { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -55,9 +59,11 @@ h1 { font-family: var(--display); font-weight: 400; font-size: 2.6rem; margin: 0
 h1::after { content: " ✦"; color: #fff; text-shadow: 0 0 8px #fff; font-size: 0.7em; vertical-align: top; }
 h1 small { font-family: var(--body); font-size: 0.8rem; color: var(--muted); letter-spacing: 0.02em; margin-left: 8px; }
 .stats { display: flex; gap: 18px; font-family: var(--num); font-variant-numeric: tabular-nums; }
-.stat { display: flex; flex-direction: column; align-items: flex-end; }
-.stat span { font-family: "Antonio", "Arial Narrow", sans-serif; font-weight: 600; font-size: 0.9rem; line-height: 1.2; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
-.stat b { font-size: 1.8rem; font-weight: 400; line-height: 1; text-shadow: 2px 2px 0 var(--ink); }
+.stat { display: flex; flex-direction: column; align-items: flex-end; width: 5.8rem; }
+.stat b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .stats { gap: 8px; } .stat { width: 4.6rem; } .stat b { font-size: 1.05rem; } }
+.stat span { font-family: var(--num); font-size: 0.68rem; line-height: 1.3; color: var(--ink); letter-spacing: 0.1em; text-transform: uppercase; }
+.stat b { font-size: 1.3rem; font-weight: 400; line-height: 1.1; text-shadow: 2px 2px 0 var(--ink); }
 .timebar { height: 16px; border: 2px solid var(--ink); background: #0a4f7e; padding: 2px; overflow: hidden; box-shadow: 3px 3px 0 rgba(11,84,134,.5); }
 .timebar i { display: block; height: 100%; width: 100%; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 13px); transform-origin: left; }
 .timebar.low i { background: repeating-linear-gradient(90deg, var(--danger) 0 10px, transparent 10px 13px); }
@@ -79,13 +85,14 @@ h1 small { font-family: var(--body); font-size: 0.8rem; color: var(--muted); let
   display: grid; place-items: center;
 }
 .cell:hover .t { background: rgba(255, 251, 226, 0.95); }
+.board.covered .t i { visibility: hidden; }
 .cell .t i { display: block; width: 78%; height: 78%; background: center / contain no-repeat; image-rendering: pixelated; image-rendering: crisp-edges; }
 .cell:focus-visible { outline: none; }
 .cell:focus-visible .t { outline: 3px solid var(--hint); outline-offset: 1px; }
-.cell.sel .t { background: rgba(255, 214, 60, 0.95); border-color: var(--tile-shade) #ffffff #ffffff var(--tile-shade); box-shadow: inset 0 0 0 2px var(--hint); }
+.cell.sel .t, .cell.pop .t { background: rgba(255, 214, 60, 0.95); border-color: var(--tile-shade) #ffffff #ffffff var(--tile-shade); box-shadow: inset 0 0 0 2px var(--hint); }
 .cell.hint .t { animation: pulse .6s ease-in-out 4 alternate; }
 .cell.nope .t { animation: shake .25s; }
-.cell.pop .t { background: rgba(255, 214, 60, 0.95); }
+
 .cell.gone { visibility: hidden; pointer-events: none; }
 @keyframes pulse { to { box-shadow: inset 0 0 0 3px var(--hint); background: #ffe0f0; } }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
@@ -102,14 +109,14 @@ button.ctl {
 }
 button.ctl:hover { filter: brightness(1.08); }
 button.ctl:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.8); transform: translate(2px, 2px); }
-button.ctl:focus-visible { outline: 3px solid var(--hint); outline-offset: 2px; }
+button.ctl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 button.ctl:disabled { opacity: .45; cursor: not-allowed; }
 button.ctl .n { font-family: var(--num); font-variant-numeric: tabular-nums; color: var(--muted); }
 button.ctl.primary { background: linear-gradient(180deg, #fff6a8 0%, #ffd52e 48%, #f5b400 52%, #ffcf1f 100%); color: #3a2a00; text-shadow: none; }
-button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
+button.ctl .n { font-family: var(--num); font-size: 0.9rem; color: #fff; }
 .overlay {
   position: absolute; inset: 0; display: grid; place-items: center; z-index: 5;
-  background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(4px);
+  background: transparent;
 }
 /* glossy aqua glass panel: white core, pale-blue rim glow, thin steel-blue edge */
 .card {
@@ -122,9 +129,12 @@ button.ctl .n { font-family: var(--num); font-size: 1.2rem; color: #fff; }
   color: var(--ink);
 }
 .card h2 { color: var(--ink); }
+.card button.ctl { justify-content: center; }
+.card h2.px { font-family: var(--num); font-size: 2.2rem; line-height: 1; letter-spacing: .04em; }
+button.ctl.px { font-family: var(--num); font-size: 1.05rem; letter-spacing: .06em; padding: 8px 22px; }
 .card h2 { font-family: var(--display); font-weight: 400; font-size: 1.8rem; margin: 0; }
 .card p { margin: 0; color: #2d6690; line-height: 1.6; }
-.card .big { font-family: var(--num); font-size: 3rem; line-height: 1; color: var(--ink); }
+.card .big { font-family: var(--num); font-size: 2.2rem; line-height: 1; color: var(--ink); }
 .toast {
   position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
   font-family: var(--display); font-size: 2rem; color: var(--accent); text-shadow: 0 2px 0 rgba(0,0,0,.35);
@@ -172,11 +182,26 @@ const FACES = ['🍎','🍊','🍋','🍉','🍇','🍓','🍑','🍒','🥝','�
 const $ = id => document.getElementById(id);
 /* draw each emoji onto a tiny 16px canvas, snap colours and alpha, add a dark outline: instant pixel art */
 function pixelize(ch) {
-  const N = 16, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  /* draw big first, find the glyph's real edges, then scale every fruit so its longest side fills the same box */
+  const N = 16, BIG = 112;
+  const src = document.createElement('canvas'); src.width = src.height = BIG;
+  const sg = src.getContext('2d', { willReadFrequently: true });
+  sg.textAlign = 'center'; sg.textBaseline = 'middle';
+  sg.font = `${BIG * 0.7}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  sg.fillText(ch, BIG / 2, BIG / 2);
+  const sd = sg.getImageData(0, 0, BIG, BIG).data;
+  let x0 = BIG, y0 = BIG, x1 = -1, y1 = -1;
+  for (let y = 0; y < BIG; y++) for (let x = 0; x < BIG; x++) {
+    if (sd[(y * BIG + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
   const g = cv.getContext('2d', { willReadFrequently: true });
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `${N - 4}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  g.fillText(ch, N / 2, N / 2 + 1);
+  if (x1 >= 0) {
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, box = N - 2, sc = box / Math.max(w, h);
+    const dw = w * sc, dh = h * sc;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(src, x0, y0, w, h, (N - dw) / 2, (N - dh) / 2, dw, dh);
+  }
   const img = g.getImageData(0, 0, N, N), p = img.data, solid = new Uint8Array(N * N);
   for (let i = 0; i < N * N; i++) {
     if (p[i * 4 + 3] < 110) { p[i * 4 + 3] = 0; continue; }
@@ -288,6 +313,7 @@ function startLevel() {
     for (let r = 1; r <= R; r++) for (let c = 1; c <= C; c++) grid[r][c] = tiles[k++];
   } while (!findMove() && ++tries < 50);
   left = R * C; sel = null; busy = false; over = false; paused = false;
+  boardEl.classList.remove('covered');
   hints = 3; shuffles = 3; combo = 0; lastClear = 0;
   timeMax = 420 - (level - 1) * 15; timeLeft = timeMax;
   build(); hud(); hideOverlay();
@@ -334,7 +360,7 @@ addEventListener('resize', () => { if (cells) resize(); });
 /* ---------- play ---------- */
 function pick(r, c) {
   if (busy || paused || over || grid[r][c] < 0) return;
-  beep(520, 0.04);
+  beep(659, 0.12, 0.05);
   if (!sel) { sel = [r, c]; cells[r][c].classList.add('sel'); return; }
   const [sr, sc] = sel;
   if (sr === r && sc === c) { cells[r][c].classList.remove('sel'); sel = null; return; }
@@ -360,7 +386,7 @@ function clear(a, b, path) {
     timeLeft = Math.min(timeMax, timeLeft + 3);
     toast(`连击 ×${combo + 1}`);
   } else if (combo >= 1) toast(`连击 ×${combo + 1}`);
-  beep(660 + Math.min(combo, 8) * 60, 0.12);
+  hit();
   setTimeout(() => {
     svg.innerHTML = '';
     for (const [r, c] of [a, b]) grid[r][c] = -1;
@@ -393,8 +419,8 @@ function win() {
   beep(784, 0.15); setTimeout(() => beep(1046, 0.25), 150);
   if (level >= LAST) return showOverlay(`<h2>全部 ${LAST} 关通关</h2><p>果园清空了。</p><div class="big">${score}</div>
     <button class="ctl primary" id="go">从第 1 关再玩</button>`, newGame);
-  showOverlay(`<h2>第 ${level} 关通过</h2><p>剩余时间奖励 +${bonus}</p><div class="big">${score}</div>
-    <button class="ctl primary" id="go">下一关</button>`, () => { level++; startLevel(); });
+  showOverlay(`<h2>ROUND ${level}</h2><p>Time bonus +${bonus}</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">NEXT</button>`, () => { level++; startLevel(); });
 }
 function lose() {
   over = true; clearInterval(tick); saveBest();
@@ -425,7 +451,7 @@ function toast(msg, html) {
 }
 function showOverlay(html, onGo) {
   $('ovcard').innerHTML = html; $('ov').hidden = false;
-  const go = $('go'); if (go) { go.onclick = onGo; go.focus(); }
+  const go = $('go'); if (go) go.onclick = onGo;
 }
 function hideOverlay() { $('ov').hidden = true; }
 
@@ -439,28 +465,39 @@ $('bShuf').onclick = () => { if (shuffles <= 0 || paused || over || busy) return
 $('bPause').onclick = () => {
   if (over) return;
   paused = !paused; $('bPause').textContent = paused ? '继续' : '暂停';
-  if (paused) showOverlay(`<h2>已暂停</h2><button class="ctl primary" id="go">继续</button>`, () => $('bPause').click());
+  boardEl.classList.toggle('covered', paused);
+  if (paused) showOverlay(`<h2 class="px">PAUSED</h2><button class="ctl primary px" id="go">RESUME</button>`, () => $('bPause').click());
   else hideOverlay();
 };
 $('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = '音效：' + (soundOn ? '开' : '关'); };
 $('bNew').onclick = () => { $('bPause').textContent = '暂停'; newGame(); };
 
-function beep(f, d) {
+/* clear sound: two soft marimba notes, same every time */
+function hit() {
+  beep(523, 0.28, 0.09); beep(784, 0.28, 0.06, 0.045);
+}
+/* soft wooden marimba tone: sine body + a faint 4th partial, rounded off with a low-pass */
+function beep(f, d, vol = 0.08, delay = 0) {
   if (!soundOn) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.07, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+    const t = ac.currentTime + delay, dur = Math.max(d, 0.15);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 3.9;
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(0.18, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o1.connect(g); o2.connect(g2).connect(g); g.connect(lp).connect(ac.destination);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
   } catch (e) {}
 }
 
 newGame();
-paused = true;
+paused = true; boardEl.classList.add('covered');
 showOverlay(`<h2>游戏须知</h2><p style="text-align:left">点两个相同的水果，若能用不超过两个拐角的线连起来（线可以绕到棋盘外圈），就会消掉。连续 3 秒内消除算连击，加分更多；每连击 3 次，倒计时加 3 秒。</p>
-  <button class="ctl primary" id="go">开始游戏</button>`, () => { paused = false; hideOverlay(); });
+  <button class="ctl primary" id="go">START GAME</button>`, () => { paused = false; boardEl.classList.remove('covered'); hideOverlay(); });
 })();
 </script>
 
