@@ -62,7 +62,7 @@ h1 { font-family: 'Jersey 20', sans-serif; font-size: 3.4rem; font-weight: 400; 
 .card .rating { margin: 0 0 18px; font-size: 1.5rem; }
 .card .label { font-family: 'Redaction 35', serif; font-size: 1rem; color: #5f8df0; margin-bottom: 4px; }
 .card p { line-height: 1.6; }
-.close { position: absolute; top: 12px; right: 12px; font-family: 'Jersey 20', sans-serif; font-size: 1.1rem; letter-spacing: .05em; text-transform: uppercase; background: var(--navy); color: #fff; border: 0; padding: 6px 10px 5px; cursor: pointer; }
+.close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; display: grid; place-items: center; font-family: 'IBM Plex Sans', sans-serif; font-size: 1.9rem; line-height: 1; background: var(--navy); color: #fff; border: 0; padding: 0 0 3px; cursor: pointer; }
 .close:hover { background: var(--accent); }
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; gap: 26px; } .card { grid-template-columns: 1fr; } .shell { padding: 26px 18px 34px; } }
 </style>
@@ -93,7 +93,7 @@ h1 { font-family: 'Jersey 20', sans-serif; font-size: 3.4rem; font-weight: 400; 
 
   <div class="modal" id="modal" aria-hidden="true">
     <div class="card" role="dialog" aria-modal="true">
-      <button class="close" id="close" type="button">Close</button>
+      <button class="close" id="close" type="button" aria-label="Close">&times;</button>
       <div><img id="mImg" alt=""><div class="noimg" id="mNo" style="display:none"></div></div>
       <div>
         <h3 id="mTitle"></h3>
