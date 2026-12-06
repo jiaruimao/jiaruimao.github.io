@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bubble Rain | Jiarui Mao</title>
+<link rel="icon" type="image/png" href="../img/favicon.png?v=2">
+<link rel="alternate icon" type="image/svg+xml" href="../img/favicon.svg?v=2">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+SC&family=Audiowide&display=swap">
+<style>
+:root {
+  --fg: #ffe23d;
+  --ink: #0b5486;
+  --muted: #eaf8ff;
+  --accent: #ffcf1f;
+  --hint: #ff5fa2;
+  --danger: #ff5a4a;
+  --display: "Audiowide", "WDXL Lubrifont SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --num: "Audiowide", ui-monospace, "SF Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+html { touch-action: none; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+body { cursor: crosshair; }
+button, a { cursor: pointer; }
+body {
+  margin: 0; min-height: 100%;
+  background: linear-gradient(180deg, #d4f1fc 0%, #9bd8f3 30%, #62c0ea 62%, #3eacdf 85%, #2fa3da 100%) fixed #62c0ea;
+  color: var(--fg); font-family: var(--display);
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) 14px max(12px, env(safe-area-inset-left, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.42) 0 1.7px, transparent 2.2px) 0 0 / 13px 13px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, #000 45%, #000 58%, transparent 80%);
+          mask-image: linear-gradient(180deg, transparent 22%, #000 45%, #000 58%, transparent 80%);
+}
+.app { width: var(--w, 420px); max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.back { font-size: 1rem; color: var(--fg); text-decoration: none; text-shadow: 1px 1px 0 var(--ink); }
+.back:hover { color: #fff; }
+.btns { display: flex; gap: 6px; }
+button.ctl {
+  font-family: var(--display); font-size: .85rem; padding: 5px 12px; border-radius: 999px;
+  border: 2px solid var(--ink); color: var(--fg); cursor: pointer;
+  background: linear-gradient(180deg, #8fe2ff 0%, #2aa6e6 48%, #0f78b8 52%, #1e95d6 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 2px 2px 0 var(--ink);
+  text-shadow: 1px 1px 0 var(--ink);
+}
+button.ctl:hover { filter: brightness(1.08); }
+button.ctl:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.8); transform: translate(2px, 2px); }
+button.ctl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.ctl.primary { background: linear-gradient(180deg, #fff6a8 0%, #ffd52e 48%, #f5b400 52%, #ffcf1f 100%); color: #3a2a00; text-shadow: none; font-size: 1.05rem; padding: 8px 18px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+h1 { font-weight: 400; font-size: 1.7rem; margin: 0; line-height: 1; letter-spacing: .05em;
+  text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 3px 3px 0 var(--hint); }
+.stats { display: flex; gap: 10px; font-family: var(--num); }
+.stat { display: flex; flex-direction: column; align-items: flex-end; width: 4.4rem; }
+.stat span { font-size: .6rem; color: var(--ink); letter-spacing: .1em; text-transform: uppercase; }
+.stat b { font-weight: 400; font-size: 1.1rem; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 var(--ink); }
+.stage { position: relative; }
+canvas { display: block; width: 100%; aspect-ratio: 400 / 720; touch-action: none; cursor: crosshair;
+  border: 2px solid var(--ink); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.12));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 3px 3px 0 rgba(11,84,134,.45); }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; }
+.card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 38%),
+    radial-gradient(ellipse 75% 70% at 50% 55%, #ffffff 0%, #ffffff 50%, #e3f4ff 75%, #b9e2fb 100%);
+  border: 2px solid #8fb4d4; border-radius: 14px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.95), inset 0 0 16px #a6d8f7, inset 0 -8px 14px rgba(110,185,235,.45), 0 4px 10px rgba(20,70,120,.35);
+  padding: 22px 24px; text-align: center; width: min(320px, 88%); display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+}
+.card h2 { font-weight: 400; font-size: 1.7rem; margin: 0; }
+.card p { margin: 0; color: #2d6690; line-height: 1.6; font-size: .9rem; }
+.card .big { font-family: var(--num); font-size: 2.2rem; line-height: 1; }
+.toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
+  font-size: 1.5rem; color: var(--accent); text-shadow: 2px 2px 0 var(--ink); white-space: nowrap;
+  opacity: 0; transition: opacity .2s, transform .6s; }
+.toast.show { opacity: 1; transform: translate(-50%, -90%); }
+.toast i { display: inline-block; width: 1em; height: 1em; border-radius: 50%; vertical-align: -.12em; margin-left: .3em; border: 2px solid var(--ink); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <a class="back" href="../games.html">&larr; Games</a>
+    <div class="btns">
+      <button class="ctl" id="bPause" type="button">PAUSE</button>
+      <button class="ctl" id="bSound" type="button">SOUND ON</button>
+    </div>
+  </div>
+  <header>
+    <h1>BUBBLE RAIN</h1>
+    <div class="stats">
+      <div class="stat"><span>Score</span><b id="sc">0</b></div>
+      <div class="stat"><span>Best</span><b id="best">0</b></div>
+      <div class="stat"><span>Popped</span><b id="pp">0</b></div>
+    </div>
+  </header>
+  <div class="stage">
+    <canvas id="cv" aria-label="Bubble shooter board"></canvas>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="ov" hidden><div class="card" id="ovcard"></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+
+/* ---------- geometry (logical units; the canvas is scaled to fit) ---------- */
+const W = 400, H = 720, R = 20, D = 2 * R, RH = R * Math.sqrt(3);
+const CX = W / 2, CY = H - 62;          // cannon
+const DANGER = H - 128;                  // balls touching this line end the game
+const SHOT = 1235;                       // shot speed, px/s
+
+/* colours unlock in this order: red, blue, green, then pink, yellow, purple, cyan */
+const COLORS = ['#ff4b4b', '#3a7bff', '#33c75a', '#ff8cc8', '#ffd21f', '#9a5cff', '#22d3e6'];
+const UNLOCK = [0, 0, 0, 250, 600, 1000, 1500];   // balls popped before each colour joins
+/* special balls (never stick to the board) */
+const RAINBOW = 7, HOLE = 8;
+const RAINBOW_EVERY = 1500;  // points
+const HOLE_COMBO = 5;        // clearing shots in a row
+const HOLE_REACH = D;   // a black hole eats every ball whose centre comes this close to its path
+
+let rows, baseY, shot, queue, aim, fx, popped, score, best = 0, over, paused, started, soundOn = true, ac = null;
+let activeN = 3, keys = {}, combo = 0, nextRainbow = RAINBOW_EVERY, startCount = 100;
+const REFILL_SPEED = 45;   // px/s while the board has fewer than startCount balls
+try { best = +localStorage.getItem('bubble-best') || 0; } catch (e) {}
+
+const cols = odd => odd ? 9 : 10;
+const parity = j => rows[0].odd ^ (j & 1);
+const bx = (j, c) => R + c * D + (parity(j) ? R : 0);
+const by = j => baseY + j * RH;
+const rnd = n => Math.random() * n | 0;
+const randColor = () => rnd(activeN);
+const fallSpeed = () => 3;  // steady; difficulty comes from colours, not speed      // px per second
+const clumpChance = () => Math.max(0.08, 0.62 - popped * 0.0022);  // lower = messier rows
+
+/* ---------- ball sprites ---------- */
+let sprites = [];
+function buildSprites(scale) {
+  sprites = COLORS.map(col => {
+    const s = Math.ceil(D * scale) + 4, c = document.createElement('canvas'); c.width = c.height = s;
+    const x = c.getContext('2d'), r = D * scale / 2, m = s / 2;
+    const gr = x.createRadialGradient(m - r * .35, m - r * .4, r * .1, m, m, r);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(.28, col); gr.addColorStop(1, shade(col, -.35));
+    x.fillStyle = gr; x.beginPath(); x.arc(m, m, r - scale, 0, Math.PI * 2); x.fill();
+    x.lineWidth = 1.6 * scale; x.strokeStyle = '#0b5486'; x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(m - r * .32, m - r * .42, r * .28, r * .16, -.6, 0, Math.PI * 2); x.fill();
+    return c;
+  });
+  sprites.push(special(scale, 'rainbow'), special(scale, 'hole'));
+}
+function special(scale, kind) {
+  const s = Math.ceil(D * scale) + 4, c = document.createElement('canvas'); c.width = c.height = s;
+  const x = c.getContext('2d'), r = D * scale / 2 - scale, m = s / 2;
+  if (kind === 'rainbow') {
+    COLORS.forEach((col, i) => {
+      const a0 = -Math.PI / 2 + i * Math.PI * 2 / COLORS.length, a1 = a0 + Math.PI * 2 / COLORS.length + .02;
+      x.fillStyle = col; x.beginPath(); x.moveTo(m, m); x.arc(m, m, r, a0, a1); x.closePath(); x.fill();
+    });
+    const gl = x.createRadialGradient(m - r * .3, m - r * .35, 0, m, m, r);
+    gl.addColorStop(0, 'rgba(255,255,255,.95)'); gl.addColorStop(.35, 'rgba(255,255,255,.25)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gl; x.beginPath(); x.arc(m, m, r, 0, Math.PI * 2); x.fill();
+  } else {
+    const gr = x.createRadialGradient(m, m, 0, m, m, r);
+    gr.addColorStop(0, '#000000'); gr.addColorStop(.55, '#120a2e'); gr.addColorStop(.82, '#6b3cff'); gr.addColorStop(1, '#d9c8ff');
+    x.fillStyle = gr; x.beginPath(); x.arc(m, m, r, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(217,200,255,.8)'; x.lineWidth = 1.4 * scale;
+    for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(m, m, r * (.35 + k * .17), k * 2, k * 2 + 2.2); x.stroke(); }
+  }
+  x.lineWidth = 1.6 * scale; x.strokeStyle = '#0b5486'; x.beginPath(); x.arc(m, m, r, 0, Math.PI * 2); x.stroke();
+  return c;
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = n >> 8 & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return `rgb(${f(r)},${f(gg)},${f(b)})`;
+}
+function ball(x, y, ci, size = 1, alpha = 1) {
+  const sp = sprites[ci], w = D * size;
+  g.globalAlpha = alpha; g.drawImage(sp, x - w / 2 - 2 * size, y - w / 2 - 2 * size, w + 4 * size, w + 4 * size); g.globalAlpha = 1;
+}
+
+/* ---------- field ---------- */
+function makeRow(odd, below) {
+  const n = cols(odd), row = new Array(n);
+  for (let c = 0; c < n; c++) {
+    let col = -1;
+    if (Math.random() < clumpChance()) {
+      const near = [];
+      if (c > 0) near.push(row[c - 1]);
+      if (below) {   // the row underneath, as hex neighbours
+        const a = odd ? [c, c + 1] : [c - 1, c];
+        a.forEach(k => { if (k >= 0 && k < below.c.length && below.c[k] >= 0) near.push(below.c[k]); });
+      }
+      const ok = near.filter(v => v >= 0 && v < activeN);
+      if (ok.length) col = ok[rnd(ok.length)];
+    }
+    row[c] = col >= 0 ? col : randColor();
+  }
+  return { odd, c: row };
+}
+function addTopRow() {
+  const odd = rows.length ? !rows[0].odd : false;
+  rows.unshift(makeRow(odd, rows[0]));
+  baseY -= RH;
+}
+function ensureRow(j) {
+  while (rows.length <= j) rows.push({ odd: !!parity(rows.length), c: new Array(cols(parity(rows.length))).fill(-1) });
+}
+function ballCount() { let n = 0; for (const r of rows) for (const v of r.c) if (v >= 0) n++; return n; }
+function lowestY() { for (let j = rows.length - 1; j >= 0; j--) if (rows[j].c.some(v => v >= 0)) return by(j); return -R; }
+function trim() { while (rows.length > 1 && rows[rows.length - 1].c.every(v => v < 0)) rows.pop(); }
+function neighbours(j, c) {
+  const out = [[j, c - 1], [j, c + 1]], odd = parity(j);
+  for (const dj of [-1, 1]) for (const k of (odd ? [c, c + 1] : [c - 1, c])) out.push([j + dj, k]);
+  return out.filter(([a, b]) => a >= 0 && a < rows.length && b >= 0 && b < rows[a].c.length);
+}
+
+/* ---------- game flow ---------- */
+function newGame() {
+  rows = []; baseY = R; popped = 0; score = 0; activeN = 3; fx = []; shot = null; over = false; combo = 0; nextRainbow = RAINBOW_EVERY;
+  rows.push(makeRow(false, null));
+  for (let i = 0; i < 6; i++) addTopRow();
+  baseY = R;                     // keep the top row just inside the board
+  queue = [randColor(), randColor(), randColor()];
+  aim = Math.PI / 2;
+  hud();
+}
+function hud() {
+  $('sc').textContent = score; $('pp').textContent = popped; $('best').textContent = Math.max(best, score);
+}
+function saveBest() { if (score > best) { best = score; try { localStorage.setItem('bubble-best', best); } catch (e) {} } }
+
+function fire() {
+  if (shot || over || paused || !started) return;
+  shot = { x: CX, y: CY, vx: Math.cos(aim) * SHOT, vy: -Math.sin(aim) * SHOT, c: queue.shift() };
+  queue.push(randColor());
+  sfx.shoot();
+}
+
+/* returns false, 'top', or [row, col] of the ball that was touched */
+function hits(x, y) {
+  if (y - R <= 0) return 'top';
+  const j0 = Math.max(0, Math.floor((y - baseY) / RH) - 1);
+  for (let j = j0; j <= j0 + 2 && j < rows.length; j++) {
+    const r = rows[j].c;
+    for (let c = 0; c < r.length; c++) if (r[c] >= 0) {
+      const dx = bx(j, c) - x, dy = by(j) - y;
+      if (dx * dx + dy * dy < (D * .72) ** 2) return [j, c];   // forgiving: lets a ball slip through a one-ball gap
+    }
+  }
+  return false;
+}
+
+function snap(x, y) {
+  const jg = Math.max(0, Math.round((y - baseY) / RH));
+  let best = null;
+  for (let j = Math.max(0, jg - 1); j <= jg + 1; j++) {
+    ensureRow(j);
+    const r = rows[j].c;
+    for (let c = 0; c < r.length; c++) if (r[c] < 0) {
+      const dx = bx(j, c) - x, dy = by(j) - y, d = dx * dx + dy * dy;
+      if (!best || d < best.d) best = { j, c, d };
+    }
+  }
+  return best;
+}
+
+function clearCells(list) {
+  list.forEach(([a, b]) => { fx.push({ t: 'pop', x: bx(a, b), y: by(a), c: rows[a].c[b], age: 0 }); rows[a].c[b] = -1; });
+}
+/* anything no longer hanging from the top row drops; returns how many */
+function dropLoose() {
+  const anchored = new Set(), stack = [];
+  rows[0].c.forEach((v, c) => { if (v >= 0) { anchored.add('0,' + c); stack.push([0, c]); } });
+  while (stack.length) for (const [a, b] of neighbours(...stack.pop())) {
+    const k = a + ',' + b;
+    if (!anchored.has(k) && rows[a].c[b] >= 0) { anchored.add(k); stack.push([a, b]); }
+  }
+  let dropped = 0;
+  rows.forEach((r, a) => r.c.forEach((v, b) => {
+    if (v >= 0 && !anchored.has(a + ',' + b)) {
+      fx.push({ t: 'fall', x: bx(a, b), y: by(a), c: v, vy: -60 - Math.random() * 80, vx: (Math.random() - .5) * 90, age: 0 });
+      r.c[b] = -1; dropped++;
+    }
+  }));
+  return dropped;
+}
+function giveSpecial(kind, label) {
+  queue.splice(1, 0, kind); queue.length = 3;   // becomes the next ball
+  setTimeout(() => toast(label), 350);
+}
+
+function land(s, h) {
+  let cleared = [];
+  if (s.c === RAINBOW) {
+    // every ball of the touched ball's colour goes
+    const col = Array.isArray(h) ? rows[h[0]].c[h[1]] : -1;
+    if (col >= 0) rows.forEach((r, a) => r.c.forEach((v, b) => { if (v === col) cleared.push([a, b]); }));
+    fx.push({ t: 'ring', x: s.x, y: s.y, age: 0, rainbow: true });
+  } else {
+    const p = snap(s.x, s.y); if (!p) return;
+    rows[p.j].c[p.c] = s.c;
+    const seen = new Set([p.j + ',' + p.c]), group = [[p.j, p.c]];
+    for (let i = 0; i < group.length; i++) for (const [a, b] of neighbours(...group[i])) {
+      const k = a + ',' + b;
+      if (!seen.has(k) && rows[a].c[b] === s.c) { seen.add(k); group.push([a, b]); }
+    }
+    if (group.length < 3) { sfx.stick(); combo = 0; trim(); return; }
+    cleared = group;
+    combo++;
+    if (combo >= 2) toast(`COMBO ×${combo}`);
+    if (combo % HOLE_COMBO === 0) giveSpecial(HOLE, 'BLACK HOLE!');
+  }
+  sfx.clear();
+  clearCells(cleared);
+  award(cleared.length);
+}
+/* after balls are cleared: drop the loose ones, score, unlock colours and rainbow balls */
+function award(n) {
+  const dropped = n ? dropLoose() : 0;
+  if (dropped) sfx.fall(dropped);
+  trim();
+  const before = activeN;
+  popped += n + dropped;
+  score += n * 10 + dropped * 20 + (dropped ? dropped * dropped * 5 : 0);
+  while (activeN < COLORS.length && popped >= UNLOCK[activeN]) activeN++;
+  if (activeN > before) toast(`NEW COLOR<i style="background:${COLORS[activeN - 1]}"></i>`);
+  while (score >= nextRainbow) { nextRainbow += RAINBOW_EVERY; giveSpecial(RAINBOW, 'RAINBOW BALL!'); }
+  saveBest(); hud();
+}
+
+function lose() {
+  over = true; saveBest(); hud(); sfx.over();
+  showOverlay(`<h2>GAME OVER</h2><p>Popped ${popped} bubbles</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">RETRY</button>`, () => { newGame(); hideOverlay(); });
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (started && !paused && !over) step(dt);
+  stepFx(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+function step(dt) {
+  if (keys.ArrowLeft) aim = Math.min(Math.PI - .14, aim + 1.8 * dt);
+  if (keys.ArrowRight) aim = Math.max(.14, aim - 1.8 * dt);
+  // thin board: rush new rows in only while even the lowest ball is still in the top third of the board
+  const rush = lowestY() + R < H / 3;
+  baseY += (rush ? Math.max(REFILL_SPEED, fallSpeed()) : fallSpeed()) * dt;
+  while (baseY > R) addTopRow();
+  if (shot) {
+    const n = Math.ceil(SHOT * dt / 4);
+    for (let i = 0; i < n && shot; i++) {
+      shot.x += shot.vx * dt / n; shot.y += shot.vy * dt / n;
+      if (shot.x < R) { shot.x = 2 * R - shot.x; shot.vx = -shot.vx; sfx.wall(); }
+      if (shot.x > W - R) { shot.x = 2 * (W - R) - shot.x; shot.vx = -shot.vx; sfx.wall(); }
+      if (shot.c === HOLE) {
+        eat(shot);
+        if (shot.y < -R) { const n = shot.eaten; shot = null; if (n) sfx.clear(); award(n); }
+        continue;
+      }
+      const h = hits(shot.x, shot.y);
+      if (h) { const s = shot; shot = null; land(s, h); }
+    }
+  }
+  for (let j = rows.length - 1; j >= 0; j--) if (rows[j].c.some(v => v >= 0)) { if (by(j) + R >= DANGER) lose(); break; }
+}
+function stepFx(dt) {
+  fx = fx.filter(f => {
+    f.age += dt;
+    if (f.t === 'fall') {
+      f.vy += 1400 * dt; f.y += f.vy * dt; f.x += f.vx * dt;
+      return f.y < H + D;
+    }
+    if (f.t === 'ring') return f.age < .45;
+    return f.age < .25;
+  });
+}
+
+/* ---------- drawing ---------- */
+function draw() {
+  g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  // danger line
+  g.save(); g.setLineDash([8, 7]); g.lineWidth = 2; g.strokeStyle = 'rgba(255,90,74,.85)';
+  g.beginPath(); g.moveTo(8, DANGER); g.lineTo(W - 8, DANGER); g.stroke(); g.restore();
+  if (!started) { drawCannon(); return; }
+  // field
+  for (let j = 0; j < rows.length; j++) {
+    const y = by(j); if (y < -R) continue;
+    rows[j].c.forEach((v, c) => { if (v >= 0) ball(bx(j, c), y, v); });
+  }
+  // effects
+  fx.forEach(f => {
+    if (f.t === 'ring') {
+      const k = f.age / .45; g.save(); g.globalAlpha = 1 - k; g.lineWidth = 6 * (1 - k) + 1;
+      g.strokeStyle = f.rainbow ? COLORS[(f.age * 30 | 0) % COLORS.length] : '#6b3cff';
+      g.beginPath(); g.arc(f.x, f.y, D * 2 * (.3 + k), 0, Math.PI * 2); g.stroke(); g.restore();
+    }
+    else if (f.t === 'pop') { const k = f.age / .25; ball(f.x, f.y, f.c, 1 + k * .5, 1 - k); }
+    else ball(f.x, f.y, f.c, 1, .9);
+  });
+  if (!over && !shot && !paused) guide();
+  if (shot) ball(shot.x, shot.y, shot.c);
+  drawCannon();
+}
+function eat(s) {
+  s.eaten = s.eaten || 0;
+  const j0 = Math.max(0, Math.floor((s.y - baseY) / RH) - 1);
+  for (let j = j0; j <= j0 + 2 && j < rows.length; j++) {
+    const r = rows[j].c;
+    for (let c = 0; c < r.length; c++) if (r[c] >= 0 && Math.hypot(bx(j, c) - s.x, by(j) - s.y) < HOLE_REACH) {
+      clearCells([[j, c]]); s.eaten++;
+    }
+  }
+}
+function guide() {
+  let x = CX, y = CY, vx = Math.cos(aim), vy = -Math.sin(aim), bounces = 0;
+  g.fillStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 260; i++) {
+    x += vx * 4; y += vy * 4;
+    if (x < R) { x = 2 * R - x; vx = -vx; if (++bounces > 1) break; }
+    if (x > W - R) { x = 2 * (W - R) - x; vx = -vx; if (++bounces > 1) break; }
+    if (queue[0] !== HOLE && hits(x, y)) break;
+    if (y < -R) break;
+    if (i % 4 === 0 && i > 8) { g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI * 2); g.fill(); }
+  }
+}
+function drawCannon() {
+  // barrel
+  g.save(); g.translate(CX, CY); g.rotate(-aim);
+  const bg = g.createLinearGradient(0, -11, 0, 11);
+  bg.addColorStop(0, '#8fe2ff'); bg.addColorStop(.48, '#2aa6e6'); bg.addColorStop(.52, '#0f78b8'); bg.addColorStop(1, '#1e95d6');
+  g.fillStyle = bg; g.strokeStyle = '#0b5486'; g.lineWidth = 2.5;
+  g.beginPath(); g.roundRect(0, -12, 58, 24, 6); g.fill(); g.stroke();
+  g.restore();
+  // base
+  const base = g.createLinearGradient(0, CY - 30, 0, CY + 34);
+  base.addColorStop(0, '#fff6a8'); base.addColorStop(.48, '#ffd52e'); base.addColorStop(.52, '#f5b400'); base.addColorStop(1, '#ffcf1f');
+  g.fillStyle = base; g.strokeStyle = '#0b5486'; g.lineWidth = 2.5;
+  g.beginPath(); g.arc(CX, CY, 30, 0, Math.PI * 2); g.fill(); g.stroke();
+  if (queue && started) {
+    if (!shot) ball(CX, CY, queue[0]); else ball(CX, CY, queue[0], .7, .6);
+    // next two
+    g.font = '13px Audiowide, sans-serif'; g.fillStyle = '#0b5486'; g.textAlign = 'center';
+    g.fillText('NEXT', 70, H - 92);
+    ball(50, H - 64, queue[1], .8); ball(90, H - 60, queue[2], .6, .85);
+  }
+}
+
+/* ---------- canvas sizing ---------- */
+let scale = 1, dpr = 1;
+function fit() {
+  const avail = innerHeight - 130;
+  const w = Math.max(260, Math.min(460, innerWidth - 24, avail * W / H));
+  $('app').style.setProperty('--w', w + 'px');
+  const rect = cv.getBoundingClientRect();
+  scale = rect.width / W; dpr = Math.min(3, devicePixelRatio || 1);
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+  buildSprites(scale * dpr);
+}
+addEventListener('resize', fit);
+
+/* ---------- input ---------- */
+let down = false;
+function aimAt(e) {
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  let a = Math.atan2(CY - y, x - CX);
+  if (a < 0) a = x < CX ? Math.PI - .14 : .14;
+  aim = Math.max(.14, Math.min(Math.PI - .14, a));
+}
+/* the whole page steers the cannon, not just the board; buttons, links and pop-ups keep working */
+const ui = e => e.target.closest && e.target.closest('button, a, .overlay');
+document.addEventListener('pointerdown', e => { if (ui(e) || e.button > 0) return; down = true; aimAt(e); });
+document.addEventListener('pointermove', e => { if (down || (e.pointerType === 'mouse' && !ui(e))) aimAt(e); });
+document.addEventListener('pointerup', e => { if (!down) return; down = false; aimAt(e); fire(); });
+document.addEventListener('pointercancel', () => { down = false; });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { keys[e.key] = true; e.preventDefault(); }
+  if ((e.key === ' ' || e.key === 'ArrowUp') && $('ov').hidden) { e.preventDefault(); fire(); }
+  if (e.key === 'p' || e.key === 'P') togglePause();
+});
+addEventListener('keyup', e => { keys[e.key] = false; });
+
+function togglePause(force) {
+  if (over || !started) return;
+  paused = force !== undefined ? force : !paused;
+  $('bPause').textContent = paused ? 'RESUME' : 'PAUSE';
+  if (paused) showOverlay(`<h2>PAUSED</h2><button class="ctl primary" id="go">RESUME</button>`, () => togglePause(false));
+  else hideOverlay();
+}
+$('bPause').onclick = () => togglePause();
+$('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden && started && !over && !paused) togglePause(true); });
+
+/* ---------- overlay / toast ---------- */
+function showOverlay(html, onGo) {
+  $('ovcard').innerHTML = html; $('ov').hidden = false;
+  $('go').onclick = () => { ensureAudio(); onGo(); };
+}
+function hideOverlay() { $('ov').hidden = true; }
+let toastT;
+function toast(html) {
+  const t = $('toast'); t.innerHTML = html; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1300);
+}
+
+/* ---------- sound: short crisp clicks, like a keyboard ---------- */
+function ensureAudio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state === 'suspended') ac.resume(); }
+let noiseBuf = null;
+function noise() {
+  if (noiseBuf) return noiseBuf;
+  const n = Math.floor(ac.sampleRate * .05); noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
+/* f = brightness of the click, vol = loudness, len = seconds, delay = seconds from now */
+function click(f = 3000, vol = .3, len = .03, delay = 0) {
+  if (!soundOn || !ac) return;
+  try {
+    const t = ac.currentTime + delay;
+    const src = ac.createBufferSource(); src.buffer = noise();
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.2;
+    const gn = ac.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(bp).connect(gn).connect(ac.destination); src.start(t); src.stop(t + len + .01);
+    // a tiny tonal tick gives it the "key" body
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f * .45, t); o.frequency.exponentialRampToValueAtTime(f * .25, t + .02);
+    const og = ac.createGain(); og.gain.setValueAtTime(vol * .5, t); og.gain.exponentialRampToValueAtTime(0.001, t + .025);
+    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + .03);
+  } catch (e) {}
+}
+/* the earlier soft marimba voice */
+function beep(f, d = .12, vol = .15, delay = 0) {
+  if (!soundOn || !ac) return;
+  try {
+    const t = ac.currentTime + delay, dur = d + .25;
+    const gn = ac.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 3.9;
+    const g2 = ac.createGain(); g2.gain.setValueAtTime(.18, t); g2.gain.exponentialRampToValueAtTime(0.001, t + .05);
+    o1.connect(gn); o2.connect(g2).connect(gn); gn.connect(lp).connect(ac.destination);
+    o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02);
+  } catch (e) {}
+}
+/* water-drop "bloop": a sine whose pitch bends up fast, like a bubble or a drip into water */
+/* everything goes through one soft master: quieter, a gentle low-pass and a compressor so
+   piles of sounds never spike */
+let master = null;
+function out() {
+  if (master) return master;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.knee.value = 20;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = .5;
+  master = ac.createGain(); master.gain.value = .7;
+  master.connect(lp).connect(comp).connect(ac.destination);
+  return master;
+}
+function bloop(f, vol = .2, len = .09, delay = 0, bend = 1.9) {
+  if (!soundOn || !ac) return;
+  try {
+    const t = ac.currentTime + delay, ff = f * .72, bb = 1 + (bend - 1) * .6;   // lower and less bendy = rounder
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(ff, t); o.frequency.exponentialRampToValueAtTime(ff * bb, t + len * .8);
+    const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .018);   // softer attack, no click
+    gn.gain.exponentialRampToValueAtTime(0.0005, t + len + .04);
+    o.connect(gn).connect(out()); o.start(t); o.stop(t + len + .08);
+  } catch (e) {}
+}
+const sfx = {
+  shoot: () => bloop(520, .16, .07),
+  wall:  () => bloop(900, .07, .04),
+  stick: () => bloop(260, .2, .1, 0, 1.5),
+  clear: () => { bloop(440, .2, .09); bloop(660, .18, .09, .07); bloop(880, .14, .1, .14); },   // one bubbly run per clear, not per ball
+  over:  () => { bloop(330, .2, .2, 0, .5); bloop(220, .2, .3, .18, .5); },
+  /* heavy rain: big low drops plopping into water, no hiss. fixed density, so a bigger drop
+     is a longer shower, not a busier one (capped) */
+  fall: n => {
+    const dur = Math.min(1.4, .25 + n * .06), drops = Math.max(3, Math.round(dur * 14));
+    for (let i = 0; i < drops; i++) {
+      const at = i === 0 ? 0 : Math.random() * dur;
+      bloop(220 + Math.random() * 380, .16 + Math.random() * .08, .1 + Math.random() * .05, at, 1.6 + Math.random() * .5);
+    }
+  },
+};
+
+/* ---------- start ---------- */
+fit();
+newGame();
+showOverlay(`<h2>游戏须知</h2><p style="text-align:left">瞄准后点击（手机上松手）发射。三个及以上同色连在一起就会消掉，没挂住的球会一起掉下来。球可以在两侧墙上反弹。上方的球会慢慢往下压，碰到红色虚线就结束。消得越多，颜色越多。</p>
+  <button class="ctl primary" id="go">START GAME</button>`, () => { started = true; hideOverlay(); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

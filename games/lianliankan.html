@@ -36,6 +36,8 @@ body { margin: 0; }
 .back { font-family: var(--display); font-size: 1.1rem; color: var(--fg); text-decoration: none; text-shadow: 1px 1px 0 var(--ink); align-self: flex-start; }
 .back:hover { color: #fff; }
 [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+button { touch-action: manipulation; }
 html, body { height: 100%; }
 body {
   background: linear-gradient(180deg, #d4f1fc 0%, #9bd8f3 30%, #62c0ea 62%, #3eacdf 85%, #2fa3da 100%) fixed #62c0ea;
@@ -72,9 +74,9 @@ h1 small { font-family: var(--body); font-size: 0.8rem; color: var(--muted); let
   background: transparent; border-radius: 14px; padding: 4px;
   max-width: 100%; overflow: hidden;
 }
-.board { position: relative; display: grid; grid-auto-rows: var(--s); }
+.board { position: relative; display: grid; }
 .cell {
-  width: var(--s); height: var(--s); padding: 0; border: 0; background: none; position: relative;
+  width: 100%; height: 100%; padding: 0; border: 0; background: none; position: relative;
   font-size: calc(var(--s) * 0.56); line-height: 1; cursor: pointer;
 }
 .cell .t {
@@ -144,6 +146,10 @@ button.ctl.px { font-family: var(--num); font-size: 1.05rem; letter-spacing: .06
 .toast .spin { display: inline-block; font-size: 4rem; line-height: 1; font-family: "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; color: var(--accent); text-shadow: 2px 2px 0 var(--ink); animation: spin .7s linear; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .rules { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.6; margin: 0; }
+@media (max-width: 640px) {
+  body { padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
+  .felt { padding: 0; border-radius: 0; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -298,7 +304,18 @@ function findMove() {
 /* ---------- setup ---------- */
 function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+/* remember the round reached (and the score at its start) so a refresh resumes there */
+function saveProgress() { try { localStorage.setItem('llk-progress', JSON.stringify({ level, score })); } catch (e) {} }
+function loadProgress() {
+  try {
+    const p = JSON.parse(localStorage.getItem('llk-progress'));
+    if (p && p.level >= 1 && p.level <= LAST) { level = p.level | 0; score = Math.max(0, p.score | 0); return true; }
+  } catch (e) {}
+  return false;
+}
+
 function startLevel() {
+  saveProgress();
   const narrow = innerWidth < 640;
   R = narrow ? 14 : 10; C = narrow ? 10 : 14; H = R + 2; W = C + 2;
   const pairs = R * C / 2;
@@ -322,7 +339,9 @@ function startLevel() {
 
 function build() {
   boardEl.innerHTML = '';
-  boardEl.style.gridTemplateColumns = `repeat(${W}, var(--s))`;
+  const e = EDGE();
+  boardEl.style.gridTemplateColumns = `calc(var(--s) * ${e}) repeat(${C}, var(--s)) calc(var(--s) * ${e})`;
+  boardEl.style.gridTemplateRows = `calc(var(--s) * ${e}) repeat(${R}, var(--s)) calc(var(--s) * ${e})`;
   cells = [];
   for (let r = 0; r < H; r++) {
     cells.push([]);
@@ -336,7 +355,7 @@ function build() {
     }
   }
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'path'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'path'); svg.setAttribute('viewBox', `0 0 ${C + 2 * e} ${R + 2 * e}`);
   svg.setAttribute('preserveAspectRatio', 'none'); svg.id = 'svg';
   boardEl.appendChild(svg);
   resize();
@@ -348,11 +367,15 @@ function refreshFaces() {
     else { el.classList.add('gone'); el.tabIndex = -1; }
   }
 }
+/* the empty ring around the board (where lines can route) is a full tile wide on desktop, thinner on phones */
+function EDGE() { return C < R ? 0.45 : 1; }
+const pos = (i, n, e) => i === 0 ? e / 2 : i === n + 1 ? e + n + e / 2 : e + i - 0.5;
 function resize() {
-  const avail = Math.min(stage.clientWidth, 900) - 20;
-  const byW = Math.floor(avail / W);
-  const byH = Math.floor((innerHeight - 230) / H);
-  const s = Math.max(24, Math.min(56, byW, Math.max(byH, 34)));
+  const e = EDGE(), narrow = C < R;
+  const avail = Math.min(stage.clientWidth, 900) - (narrow ? 2 : 20);
+  const byW = Math.floor(avail / (C + 2 * e));
+  const byH = Math.floor((innerHeight - 230) / (R + 2 * e));
+  const s = Math.max(18, Math.min(56, byW, Math.max(byH, 34)));
   boardEl.style.setProperty('--s', s + 'px');
 }
 addEventListener('resize', () => { if (cells) resize(); });
@@ -377,7 +400,7 @@ function pick(r, c) {
 function clear(a, b, path) {
   busy = true; sel = null;
   const svg = $('svg');
-  svg.innerHTML = `<polyline points="${path.map(([r, c]) => `${c + 0.5},${r + 0.5}`).join(' ')}"/>`;
+  svg.innerHTML = `<polyline points="${path.map(([r, c]) => `${pos(c, C, EDGE())},${pos(r, R, EDGE())}`).join(' ')}"/>`;
   for (const [r, c] of [a, b]) { cells[r][c].classList.remove('sel', 'hint'); cells[r][c].classList.add('pop'); }
   const now = performance.now();
   combo = now - lastClear < 3000 ? combo + 1 : 0; lastClear = now;
@@ -494,7 +517,7 @@ function beep(f, d, vol = 0.08, delay = 0) {
   } catch (e) {}
 }
 
-newGame();
+if (loadProgress()) startLevel(); else newGame();
 paused = true; boardEl.classList.add('covered');
 showOverlay(`<h2>游戏须知</h2><p style="text-align:left">点两个相同的水果，若能用不超过两个拐角的线连起来（线可以绕到棋盘外圈），就会消掉。连续 3 秒内消除算连击，加分更多；每连击 3 次，倒计时加 3 秒。</p>
   <button class="ctl primary" id="go">START GAME</button>`, () => { paused = false; boardEl.classList.remove('covered'); hideOverlay(); });

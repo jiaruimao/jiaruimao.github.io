@@ -94,8 +94,8 @@ body {
     <nav class="menu">
       <div class="cat open"><span class="label">Arcade</span></div>
       <ul class="list" id="list">
-        <li style="--i:0"><button class="item on" data-href="games/lianliankan.html" aria-current="true"><span class="no">01</span><span class="name">Veggie Link Up</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
-        <li style="--i:1"><button class="item soon"><span class="no">02</span><span class="name">Coming soon</span></button></li>
+        <li style="--i:0"><button class="item on" data-href="games/lianliankan.html" data-art="img/lab/card5_games.svg" aria-current="true"><span class="no">01</span><span class="name">Veggie Link Up</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
+        <li style="--i:1"><button class="item" data-href="games/bubble.html" data-art="img/lab/card6_bubble.svg"><span class="no">02</span><span class="name">Bubble Rain</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
         <li style="--i:2"><button class="item soon"><span class="no">03</span><span class="name">Coming soon</span></button></li>
       </ul>
     </nav>
@@ -111,12 +111,9 @@ body {
     <div class="bar2"></div>
   </footer>
 
-  <template id="veggie-art"><img class="art" src="img/lab/card5_games.svg" alt=""></template>
 
 <script>
 (function () {
-  const holder = document.createElement('div');
-  holder.appendChild(document.getElementById('veggie-art').content.cloneNode(true));
 
   const items = [...document.querySelectorAll('.item')];
   let peek = null;
@@ -126,7 +123,7 @@ body {
     peek.className = 'peek';
     if (it.dataset.href) {
       peek.href = it.dataset.href; peek.setAttribute('aria-label', 'Play ' + it.querySelector('.name').textContent);
-      peek.appendChild(holder.firstElementChild.cloneNode(true));
+      const im = new Image(); im.className = 'art'; im.alt = ''; im.src = it.dataset.art; peek.appendChild(im);
     } else {
       peek.innerHTML = '<div class="soonart">?</div>';
     }

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<rect width="600" height="600" fill="#ffffff"/>
+<g font-family="Menlo, Consolas, monospace" font-weight="700" text-anchor="middle">
+<polyline points="300.0,520 570,400 342.0,212.2" fill="none" stroke="#FF5E00" stroke-width="7" stroke-linejoin="miter"/>
+<circle cx="90.0" cy="-6.0" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="90.0" y="9.0" font-size="44" fill="#27187E">#</text>
+<circle cx="174.0" cy="-6.0" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="174.0" y="9.0" font-size="44" fill="#27187E">%</text>
+<circle cx="258.0" cy="-6.0" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="258.0" y="9.0" font-size="44" fill="#27187E">%</text>
+<circle cx="342.0" cy="-6.0" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="342.0" y="9.0" font-size="44" fill="#27187E">#</text>
+<circle cx="426.0" cy="-6.0" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="426.0" y="9.0" font-size="44" fill="#27187E">+</text>
+<circle cx="510.0" cy="-6.0" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="510.0" y="9.0" font-size="44" fill="#27187E">%</text>
+<circle cx="132.0" cy="66.7" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="132.0" y="81.7" font-size="44" fill="#27187E">@</text>
+<circle cx="216.0" cy="66.7" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="216.0" y="81.7" font-size="44" fill="#27187E">?</text>
+<circle cx="300.0" cy="66.7" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="300.0" y="81.7" font-size="44" fill="#27187E">%</text>
+<circle cx="384.0" cy="66.7" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="384.0" y="81.7" font-size="44" fill="#27187E">*</text>
+<circle cx="468.0" cy="66.7" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="468.0" y="81.7" font-size="44" fill="#27187E">%</text>
+<circle cx="90.0" cy="139.5" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="90.0" y="154.5" font-size="44" fill="#27187E">*</text>
+<circle cx="174.0" cy="139.5" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="174.0" y="154.5" font-size="44" fill="#27187E">&amp;</text>
+<circle cx="258.0" cy="139.5" r="36" fill="#FF5E00" stroke="#27187E" stroke-width="4"/>
+<text x="258.0" y="154.5" font-size="44" fill="#ffffff">@</text>
+<circle cx="342.0" cy="139.5" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="342.0" y="154.5" font-size="44" fill="#27187E">@</text>
+<circle cx="510.0" cy="139.5" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="510.0" y="154.5" font-size="44" fill="#27187E">+</text>
+<circle cx="216.0" cy="212.2" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="216.0" y="227.2" font-size="44" fill="#27187E">%</text>
+<circle cx="300.0" cy="212.2" r="36" fill="#FF5E00" stroke="#27187E" stroke-width="4"/>
+<text x="300.0" y="227.2" font-size="44" fill="#ffffff">@</text>
+<circle cx="384.0" cy="212.2" r="36" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="384.0" y="227.2" font-size="44" fill="#27187E">#</text>
+<circle cx="342.0" cy="212.2" r="36" fill="#FF5E00" stroke="#27187E" stroke-width="4"/>
+<text x="342.0" y="227.2" font-size="44" fill="#ffffff">@</text>
+<line x1="30" y1="450" x2="570" y2="450" stroke="#27187E" stroke-width="4" stroke-dasharray="16 12"/>
+<rect x="286.0" y="442" width="28" height="78" fill="#ffffff" stroke="#27187E" stroke-width="4" transform="rotate(62 300.0 520)"/>
+<circle cx="300.0" cy="520" r="48" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<circle cx="300.0" cy="520" r="30" fill="#ffffff" stroke="#27187E" stroke-width="4"/>
+<text x="300.0" y="534" font-size="40" fill="#27187E">%</text>
+</g></svg>
