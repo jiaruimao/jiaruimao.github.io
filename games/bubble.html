@@ -143,7 +143,7 @@ const bx = (j, c) => R + c * D + (parity(j) ? R : 0);
 const by = j => baseY + j * RH;
 const rnd = n => Math.random() * n | 0;
 const randColor = () => rnd(activeN);
-const fallSpeed = () => 3;  // steady; difficulty comes from colours, not speed      // px per second
+const fallSpeed = () => 4;  // steady; difficulty comes from colours, not speed      // px per second
 const clumpChance = () => Math.max(0.08, 0.62 - popped * 0.0022);  // lower = messier rows
 
 /* ---------- ball sprites ---------- */

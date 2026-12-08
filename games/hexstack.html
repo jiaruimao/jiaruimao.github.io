@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hex Stack | Jiarui Mao</title>
+<link rel="icon" type="image/png" href="../img/favicon.png?v=2">
+<link rel="alternate icon" type="image/svg+xml" href="../img/favicon.svg?v=2">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+SC&family=Audiowide&display=swap">
+<style>
+:root {
+  --fg: #ffe23d; --ink: #0b5486; --muted: #eaf8ff; --accent: #ffcf1f; --hint: #ff5fa2;
+  --display: "Audiowide", "WDXL Lubrifont SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --num: "Audiowide", ui-monospace, "SF Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+body {
+  margin: 0; min-height: 100%;
+  background: linear-gradient(180deg, #d4f1fc 0%, #9bd8f3 30%, #62c0ea 62%, #3eacdf 85%, #2fa3da 100%) fixed #62c0ea;
+  color: var(--fg); font-family: var(--display);
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) 14px max(12px, env(safe-area-inset-left, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.42) 0 1.7px, transparent 2.2px) 0 0 / 13px 13px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, #000 45%, #000 58%, transparent 80%);
+          mask-image: linear-gradient(180deg, transparent 22%, #000 45%, #000 58%, transparent 80%);
+}
+.app { width: var(--w, 440px); max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.back { font-size: 1rem; color: var(--fg); text-decoration: none; text-shadow: 1px 1px 0 var(--ink); }
+.back:hover { color: #fff; }
+.btns { display: flex; gap: 6px; }
+button.ctl {
+  font-family: var(--display); font-size: .85rem; padding: 5px 12px; border-radius: 999px;
+  border: 2px solid var(--ink); color: var(--fg); cursor: pointer;
+  background: linear-gradient(180deg, #8fe2ff 0%, #2aa6e6 48%, #0f78b8 52%, #1e95d6 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 2px 2px 0 var(--ink);
+  text-shadow: 1px 1px 0 var(--ink);
+}
+button.ctl:hover { filter: brightness(1.08); }
+button.ctl:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.8); transform: translate(2px, 2px); }
+button.ctl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.ctl.primary { background: linear-gradient(180deg, #fff6a8 0%, #ffd52e 48%, #f5b400 52%, #ffcf1f 100%); color: #3a2a00; text-shadow: none; font-size: 1.05rem; padding: 8px 18px; }
+.card button.ctl { width: 100%; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+h1 { font-weight: 400; font-size: 1.7rem; margin: 0; line-height: 1; letter-spacing: .05em;
+  text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 3px 3px 0 var(--hint); }
+.stats { display: flex; gap: 10px; font-family: var(--num); }
+.stat { display: flex; flex-direction: column; align-items: flex-end; width: 4.2rem; }
+.stat span { font-size: .6rem; color: var(--ink); letter-spacing: .1em; text-transform: uppercase; }
+.stat b { font-weight: 400; font-size: 1.1rem; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 var(--ink); }
+.goal { height: 16px; border: 2px solid var(--ink); background: #0a4f7e; padding: 2px; box-shadow: 3px 3px 0 rgba(11,84,134,.5); }
+.goal i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 13px); transition: width .3s; }
+.stage { position: relative; }
+canvas { display: block; width: 100%; aspect-ratio: 420 / 680; touch-action: none;
+  border: 2px solid var(--ink); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.12));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 3px 3px 0 rgba(11,84,134,.45); }
+.turn { position: absolute; top: 10px; z-index: 3; width: 42px; height: 42px; padding: 0; display: grid; place-items: center;
+  font-family: var(--display); font-size: 1.4rem; line-height: 1; padding-bottom: 2px; }
+.turn.l { left: 10px; } .turn.r { right: 10px; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; }
+.card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 38%),
+    radial-gradient(ellipse 75% 70% at 50% 55%, #ffffff 0%, #ffffff 50%, #e3f4ff 75%, #b9e2fb 100%);
+  border: 2px solid #8fb4d4; border-radius: 14px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.95), inset 0 0 16px #a6d8f7, inset 0 -8px 14px rgba(110,185,235,.45), 0 4px 10px rgba(20,70,120,.35);
+  padding: 22px 24px; text-align: center; width: min(320px, 88%); display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+}
+.card h2 { font-weight: 400; font-size: 1.7rem; margin: 0; }
+.card p { margin: 0; color: #2d6690; line-height: 1.6; font-size: .9rem; }
+.card .big { font-family: var(--num); font-size: 2.2rem; line-height: 1; }
+.toast { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
+  font-size: 1.5rem; color: var(--accent); text-shadow: 2px 2px 0 var(--ink); white-space: nowrap;
+  opacity: 0; transition: opacity .2s, transform .6s; }
+.toast.show { opacity: 1; transform: translate(-50%, -90%); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <a class="back" href="../games.html">&larr; Games</a>
+    <div class="btns">
+      <button class="ctl" id="bNew" type="button">RESTART</button>
+      <button class="ctl" id="bSound" type="button">SOUND ON</button>
+    </div>
+  </div>
+  <header>
+    <h1>HEX STACK</h1>
+    <div class="stats">
+      <div class="stat"><span>Level</span><b id="lv">1</b></div>
+      <div class="stat"><span>Score</span><b id="sc">0</b></div>
+      <div class="stat"><span>Best</span><b id="best">0</b></div>
+    </div>
+  </header>
+  <div class="goal" title="Progress to the next level"><i id="goal"></i></div>
+  <div class="stage">
+    <canvas id="cv" aria-label="Hex stack board"></canvas>
+    <button class="ctl turn l" id="rotL" type="button" aria-label="Rotate board left">&larr;</button>
+    <button class="ctl turn r" id="rotR" type="button" aria-label="Rotate board right">&rarr;</button>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="ov" hidden><div class="card" id="ovcard"></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+
+/* ---------- constants ---------- */
+const W = 420, H = 680;
+const BOARD_TOP = 20, BOARD_BOTTOM = 500, TRAY_Y = 585;
+const CLEAR_AT = 7;                        // this many of one colour on top of a stack clears it
+/* same colours as Bubble Rain, unlocking in the same order */
+const COLORS = ['#ff4b4b', '#3a7bff', '#33c75a', '#ff8cc8', '#ffd21f', '#9a5cff', '#22d3e6'];
+const colorsFor = lv => Math.min(COLORS.length, 2 + lv);            // level 1 = 3 colours
+const cellsFor = lv => Math.min(30, 17 + lv * 2);                   // board grows a little each level
+const targetFor = lv => 40 + lv * 20;                               // tiles to clear to finish the level
+const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+
+let cells, offers, level = 1, score = 0, best = 0, cleared = 0, busy = false, over = false, started = false;
+let size = 30, ox = 0, oy = 0, pivot = { x: 0, y: 0 }, rot = 0, rotCur = 0, drag = null, picked = -1, hover = null, flyers = [], pops = [], thaws = [];
+let soundOn = true, ac = null;
+try { best = +localStorage.getItem('hex-best') || 0; } catch (e) {}
+
+const key = (q, r) => q + ',' + r;
+const rnd = n => Math.random() * n | 0;
+const th = () => size * .2;                // tile thickness
+const top = st => st[st.length - 1];
+const topRun = st => { let n = 0; const c = top(st); for (let i = st.length - 1; i >= 0 && st[i] === c; i--) n++; return n; };
+
+/* ---------- level kinds: after level 1 each level is one of these, never the same twice in a row ---------- */
+const KINDS = ['normal', 'mirror', 'aba', 'holes'];
+let kind = 'normal';
+function pickKind(prev) {
+  if (level === 1) return 'normal';
+  let k; do k = KINDS[rnd(KINDS.length)]; while (k === prev); return k;
+}
+const mirror = (q, r) => ({ q: -q - r, r });   // flip left-right on the screen
+const MAX_H = .9;                             // tallest a stack is drawn, in hex sizes; taller stacks squash
+const tt = (len, s = size) => Math.min(s * .2, s * MAX_H / Math.max(1, len - 1));   // per-tile lift in a stack of len
+
+/* ---------- board ---------- */
+let holes = [];
+function makeBoard(n) {
+  const shape = new Map([[key(0, 0), { q: 0, r: 0 }]]);
+  const add = (q, r) => {
+    shape.set(key(q, r), { q, r });
+    if (kind === 'mirror') { const m = mirror(q, r); shape.set(key(m.q, m.r), m); }
+  };
+  const extra = kind === 'holes' ? Math.max(4, Math.round(n / 4)) : 0;
+  while (shape.size < n + extra) {
+    // grow from the edge, preferring spots with more neighbours so the shape stays chunky
+    const cand = [];
+    shape.forEach(({ q, r }) => DIRS.forEach(([dq, dr]) => {
+      const k = key(q + dq, r + dr); if (shape.has(k)) return;
+      const nb = DIRS.filter(([a, b]) => shape.has(key(q + dq + a, r + dr + b))).length;
+      for (let i = 0; i < nb * nb; i++) cand.push({ q: q + dq, r: r + dr });
+    }));
+    const c = cand[rnd(cand.length)]; add(c.q, c.r);
+  }
+  // holes: knock out inner cells (all six neighbours present), never two side by side, so the board stays in one piece
+  holes = [];
+  if (extra) {
+    const inner = [...shape.values()].sort(() => Math.random() - .5);
+    for (const c of inner) {
+      if (holes.length >= extra) break;
+      if (DIRS.every(([a, b]) => shape.has(key(c.q + a, c.r + b)))) { shape.delete(key(c.q, c.r)); holes.push(c); }
+    }
+  }
+  cells = new Map();
+  shape.forEach(({ q, r }) => cells.set(key(q, r), { q, r, st: [] }));
+  layout();
+}
+const px = (q, r) => ({ x: Math.sqrt(3) * (q + r / 2), y: 1.5 * r });
+/* the board can be turned in 60° steps; size it so it fits whichever way it faces */
+function layout() {
+  const pts = [...cells.values()].map(c => px(c.q, c.r));
+  const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length, my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  let fit = 36;
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+    let ex = 0, ey = 0;
+    pts.forEach(p => { const dx = p.x - mx, dy = p.y - my; ex = Math.max(ex, Math.abs(dx * ca - dy * sa)); ey = Math.max(ey, Math.abs(dx * sa + dy * ca)); });
+    fit = Math.min(fit, (W / 2 - 15) / (ex + .9), ((BOARD_BOTTOM - BOARD_TOP - 50) / 2) / (ey + 1.1));
+  }
+  size = fit;
+  pivot = { x: W / 2, y: (BOARD_TOP + 40 + BOARD_BOTTOM) / 2 };
+  ox = pivot.x - mx * size; oy = pivot.y - my * size;
+}
+function spin(x, y, a) { const dx = x - pivot.x, dy = y - pivot.y, c = Math.cos(a), s = Math.sin(a); return { x: pivot.x + dx * c - dy * s, y: pivot.y + dx * s + dy * c }; }
+const center = c => { const p = px(c.q, c.r); return spin(ox + p.x * size, oy + p.y * size, rotCur); };
+function cellAt(x, y) {
+  ({ x, y } = spin(x, y, -rotCur));
+  const fq = (Math.sqrt(3) / 3 * (x - ox) - (y - oy) / 3) / size, fr = (2 / 3 * (y - oy)) / size;
+  let q = Math.round(fq), r = Math.round(fr), s = Math.round(-fq - fr);
+  const dq = Math.abs(q - fq), dr = Math.abs(r - fr), ds = Math.abs(s + fq + fr);
+  if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
+  return cells.get(key(q, r)) || null;
+}
+const neighbours = c => DIRS.map(([a, b]) => cells.get(key(c.q + a, c.r + b))).filter(Boolean);
+
+/* ---------- offers: small stacks of 2-6 tiles, 1-3 colour bands ---------- */
+function makeStack() {
+  const n = colorsFor(level), total = 2 + rnd(5), bands = 1 + rnd(Math.min(3, total));
+  const st = []; let prev = -1;
+  for (let b = 0; b < bands; b++) {
+    let c; do c = rnd(n); while (c === prev && n > 1); prev = c;
+    const len = b === bands - 1 ? total - st.length : Math.max(1, rnd(total - st.length - (bands - b - 1)) + 1);
+    for (let i = 0; i < len; i++) st.push(c);
+  }
+  return st;
+}
+function refill() { offers = [makeStack(), makeStack(), makeStack()]; }
+const trayX = i => W * (i + .5) / 3;
+
+/* ---------- flow ---------- */
+function saveProgress() { try { localStorage.setItem('hex-progress', JSON.stringify({ level, score, kind })); } catch (e) {} }
+/* ABA sandwich: two colours in alternating bands (A on the bottom and top, B buried in between).
+   Neighbouring tops never match, so the buried colours have to be dug out with the offers. */
+function abaStack(avoid) {
+  const n = colorsFor(level), free = [...Array(n).keys()].filter(c => !avoid.has(c));
+  const A = free.length ? free[rnd(free.length)] : rnd(n);
+  let B; do B = rnd(n); while (B === A && n > 1);
+  const st = [], bands = rnd(2) ? [A, B, A] : [A, B, A, B, A];
+  bands.forEach(c => { for (let i = 1 + rnd(2); i > 0; i--) st.push(c); });
+  return st;
+}
+function seedStacks() {
+  const all = [...cells.values()].sort(() => Math.random() - .5);
+  if (kind === 'aba') {
+    all.slice(0, Math.round(cells.size * .4)).forEach(c => {
+      c.st = abaStack(new Set(neighbours(c).filter(n => n.st.length).map(n => top(n.st))));
+    });
+  } else if (kind === 'mirror') {
+    // stacks on the left half, copied to the mirror cell on the right
+    let left = Math.round(cells.size * .2);
+    for (const c of all) {
+      if (left <= 0) break;
+      const m = cells.get(key(mirror(c.q, c.r).q, c.r));
+      if (c.st.length || (m && m.st.length)) continue;
+      c.st = makeStack(); if (m) m.st = c.st.slice(); left -= m && m !== c ? 2 : 1;
+    }
+  } else {
+    all.slice(0, Math.round(cells.size * .2)).forEach(c => { c.st = makeStack(); });
+  }
+}
+/* from level 3: frozen stacks (can't move until a clear happens next to them)
+   and gated cells (empty, can't be used until a clear happens next to them) */
+function seedSpecials() {
+  if (level < 3) return;
+  const n = Math.min(3, 1 + Math.floor((level - 3) / 3));
+  const pairOf = c => kind === 'mirror' ? cells.get(key(mirror(c.q, c.r).q, c.r)) : null;
+  const pick = (list, k, set) => {
+    for (const c of list.sort(() => Math.random() - .5)) {
+      if (k <= 0) break;
+      if (c.frozen || c.gate) continue;
+      set(c); k--;
+      const m = pairOf(c); if (m && m !== c && !m.frozen && !m.gate && !!m.st.length === !!c.st.length) { set(m); k--; }
+    }
+  };
+  const vals = [...cells.values()];
+  if (Math.random() < .65) pick(vals.filter(c => c.st.length), n, c => { c.frozen = true; });
+  if (Math.random() < .65) pick(vals.filter(c => !c.st.length), n, c => { c.gate = true; });
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1400);
+}
+function startLevel(reroll) {
+  if (reroll) kind = pickKind(kind);
+  saveProgress();
+  makeBoard(cellsFor(level));
+  seedStacks();
+  seedSpecials();
+  rot = rotCur = 0;
+  refill(); cleared = 0; over = false; busy = false; picked = -1; drag = null; flyers = []; pops = [];
+  hud();
+}
+function newGame() { level = 1; score = 0; startLevel(true); }
+function hud() {
+  $('lv').textContent = level; $('sc').textContent = score; $('best').textContent = Math.max(best, score);
+  $('goal').style.width = Math.min(100, cleared / targetFor(level) * 100) + '%';
+}
+function saveBest() { if (score > best) { best = score; try { localStorage.setItem('hex-best', best); } catch (e) {} } }
+
+async function place(i, cell) {
+  if (busy || over || !cell || cell.st.length || cell.gate) return;
+  busy = true; picked = -1;
+  cell.st = offers[i]; offers[i] = null;
+  sfx.place();
+  if (offers.every(o => !o)) refill();
+  await resolve(cell);
+  busy = false;
+  if (cleared >= targetFor(level)) return win();
+  if ([...cells.values()].every(c => c.st.length || c.gate)) lose();
+}
+
+/* slide matching tops together until settled, then clear any 7+ run, and repeat while things change */
+/* how many neighbours would match the colour this stack uncovers if its top run left */
+function uncovers(c) {
+  const below = c.st[c.st.length - topRun(c.st) - 1];
+  if (below === undefined) return 0;
+  return neighbours(c).filter(n => n.st.length && !n.frozen && top(n.st) === below).length;
+}
+async function resolve(start) {
+  let queue = [start], guard = 0;
+  for (;;) {
+    // 1) merge until nothing more can move, so layered stacks unwind all the way
+    while (queue.length && guard++ < 600) {
+      const c = queue.shift(); if (!c.st.length || c.frozen) continue;
+      const col = top(c.st);
+      const match = neighbours(c).filter(n => n.st.length && !n.frozen && top(n.st) === col);
+      if (!match.length) continue;
+      // chain-first: the stack that gives its top away should be the one whose uncovered colour
+      // matches more neighbours; the cell that receives is the one with the least to uncover.
+      // Ties go to the cell being worked on, then to the one already holding more of the colour.
+      const order = [c, ...match].map(x => ({ x, v: uncovers(x) }))
+        .sort((p, q) => p.v - q.v || (p.x === c ? -1 : q.x === c ? 1 : 0) || topRun(q.x.st) - topRun(p.x.st));
+      const r = order[0].x;
+      if (r === c) {
+        for (const n of match) { await fly(n, c, n.st.splice(n.st.length - topRun(n.st))); queue.push(n); }
+        queue.unshift(c);
+      } else {
+        await fly(c, r, c.st.splice(c.st.length - topRun(c.st)));
+        queue.unshift(r, c);
+      }
+    }
+    // 2) only once the board has settled, clear every pile of CLEAR_AT or more together
+    const full = [...cells.values()].filter(c => c.st.length && !c.frozen && topRun(c.st) >= CLEAR_AT);
+    if (!full.length || guard >= 600) return;
+    await Promise.all(full.map(c => {
+      const run = c.st.splice(c.st.length - topRun(c.st));
+      cleared += run.length; score += run.length * 10 + Math.max(0, run.length - CLEAR_AT) * 15;
+      return burst(c, run);
+    }));
+    saveBest(); hud();
+    // what the clears uncovered may merge again
+    // a clear thaws frozen stacks and opens gates next to it
+    const woke = new Set();
+    full.forEach(c => neighbours(c).forEach(n => { if (n.frozen || n.gate) woke.add(n); }));
+    if (woke.size) {
+      const now = performance.now();
+      woke.forEach(n => { n.frozen = n.gate = false; thaws.push({ c: n, t0: now }); });
+      sfx.thaw(); await new Promise(r => setTimeout(r, 260));
+    }
+    queue = []; full.forEach(c => { queue.push(c); neighbours(c).forEach(n => queue.push(n)); });
+    woke.forEach(n => queue.push(n));
+  }
+}
+function fly(from, to, run) {
+  const a = center(from), b = center(to), base = to.st.length, src = from.st.length;
+  const ta = tt(src + run.length), tb = tt(base + run.length);
+  return new Promise(res => {
+    const now = performance.now();
+    run.forEach((col, i) => flyers.push({ a, b, ha: (src + i) * ta, hb: (base + i) * tb, col, t0: now + i * 35, dur: 230 }));
+    setTimeout(() => { to.st.push(...run); flyers = flyers.filter(f => f.t0 + f.dur > performance.now() + 5 && f.b !== b); sfx.slide(); res(); }, run.length * 35 + 240);
+  });
+}
+function burst(c, run) {
+  const p = center(c), base = c.st.length, now = performance.now();
+  const t = tt(base + run.length);
+  run.forEach((col, i) => pops.push({ x: p.x, y: p.y - (base + i) * t, col, t0: now + i * 25 }));
+  sfx.clear();
+  return new Promise(res => setTimeout(res, run.length * 25 + 320));
+}
+
+function win() {
+  over = true; saveBest(); sfx.win();
+  showOverlay(`<h2>ROUND ${level}</h2><p>Board cleared enough</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">NEXT</button>`, () => { level++; startLevel(true); hideOverlay(); });
+}
+function lose() {
+  over = true; saveBest(); sfx.over();
+  showOverlay(`<h2>满了</h2><p>停在第 ${level} 关</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">本关重来</button><button class="ctl" id="go2">从第 1 关开始</button>`,
+    () => { startLevel(); hideOverlay(); });
+  $('go2').onclick = () => { newGame(); hideOverlay(); };
+}
+
+/* ---------- drawing ---------- */
+function hexPath(x, y, r) {
+  g.beginPath();
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+  g.closePath();
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`;
+}
+function tile(x, y, ci, s, alpha = 1) {
+  const r = s * .9, t = s * .2, col = COLORS[ci];
+  g.globalAlpha = alpha;
+  hexPath(x, y + t, r); g.fillStyle = shade(col, -.38); g.fill();
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(11,84,134,.7)'; g.stroke();
+  hexPath(x, y, r);
+  const gr = g.createLinearGradient(x, y - r, x, y + r); gr.addColorStop(0, shade(col, .35)); gr.addColorStop(1, col);
+  g.fillStyle = gr; g.fill(); g.stroke();
+  g.globalAlpha = 1;
+}
+function stack(x, y, st, s, label, alpha = 1) {
+  const t = tt(st.length, s);
+  st.forEach((ci, i) => tile(x, y - i * t, ci, s, alpha));
+  if (label && st.length) {
+    const n = topRun(st);
+    g.font = `${Math.round(s * .55)}px Audiowide, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.globalAlpha = alpha; g.lineWidth = 3; g.strokeStyle = 'rgba(11,84,134,.85)'; g.strokeText(n, x, y - (st.length - 1) * t + 1);
+    g.fillStyle = '#fff'; g.fillText(n, x, y - (st.length - 1) * t + 1); g.globalAlpha = 1;
+  }
+}
+/* the target cell takes a light version of the held stack's bottom colour */
+/* a gated cell: steel plate with two bars and a small padlock */
+function drawGate(x, y) {
+  g.save();
+  hexPath(x, y, size * .95); g.clip();
+  g.fillStyle = '#8ea3bd'; g.fill();
+  g.fillStyle = '#6d829c';
+  [-.45, .25].forEach(o => g.fillRect(x - size, y + o * size, size * 2, size * .2));
+  g.restore();
+  hexPath(x, y, size * .95); g.lineWidth = 2; g.strokeStyle = '#4f6680'; g.stroke();
+  const r = size * .2;
+  g.lineWidth = Math.max(2, size * .08); g.strokeStyle = '#2f3f52';
+  g.beginPath(); g.arc(x, y - r * .4, r * .75, Math.PI, 0); g.stroke();
+  g.fillStyle = '#ffd21f'; g.beginPath(); g.roundRect(x - r, y - r * .4, r * 2, r * 1.6, r * .3); g.fill(); g.stroke();
+}
+/* frozen stack: a sheet of ice over the whole column, with a snowflake on top */
+function drawIce(x, y, len) {
+  const h = (len - 1) * tt(len), r = size * .97, t = size * .2;
+  g.save();
+  g.globalAlpha = .55;
+  g.beginPath();
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); const px_ = x + r * Math.cos(a), py_ = y - h + r * Math.sin(a) + (i >= 1 && i <= 3 ? h + t : 0); i ? g.lineTo(px_, py_) : g.moveTo(px_, py_); }
+  g.closePath();
+  const gr = g.createLinearGradient(x, y - h - r, x, y + r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#a9e4ff');
+  g.fillStyle = gr; g.fill();
+  g.globalAlpha = 1; g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke();
+  g.font = `${Math.round(size * .7)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#2b8fd0'; g.fillText('❄', x, y - h + 1);
+  g.restore();
+}
+function hoverTint() {
+  const st = offers && offers[drag ? drag.i : picked];
+  return st ? shade(COLORS[st[0]], .55) : 'rgba(255,214,60,.95)';
+}
+function draw(now) {
+  g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (!cells) return;
+  // board cells, back to front
+  rotCur += (rot - rotCur) * Math.min(1, .2);
+  if (Math.abs(rot - rotCur) < .002) rotCur = rot;
+  const list = [...cells.values()].map(c => ({ c, p: center(c) })).sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x).map(o => o.c);
+  list.forEach(c => {
+    const p = center(c);
+    hexPath(p.x, p.y + 3, size * .95); g.fillStyle = 'rgba(11,84,134,.25)'; g.fill();
+    hexPath(p.x, p.y, size * .95); g.fillStyle = c === hover ? hoverTint() : 'rgba(255,246,196,.9)'; g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#5aa9d2'; g.stroke();
+    if (c.gate) drawGate(p.x, p.y);
+  });
+  holes.forEach(h => {
+    const p = center(h);
+    hexPath(p.x, p.y, size * .8); g.fillStyle = 'rgba(11,84,134,.12)'; g.fill();
+    g.setLineDash([4, 4]); g.lineWidth = 1.5; g.strokeStyle = 'rgba(11,84,134,.4)'; g.stroke(); g.setLineDash([]);
+  });
+  list.forEach(c => {
+    if (!c.st.length) return;
+    const p = center(c);
+    stack(p.x, p.y, c.st, size, !c.frozen);
+    if (c.frozen) drawIce(p.x, p.y, c.st.length);
+  });
+  thaws = thaws.filter(t => now - t.t0 < 450);
+  thaws.forEach(t => {
+    const k = Math.max(0, (now - t.t0) / 450), p = center(t.c), h = t.c.st.length ? (t.c.st.length - 1) * tt(t.c.st.length) : 0;
+    g.globalAlpha = 1 - k; hexPath(p.x, p.y - h, size * (.95 + k * .5)); g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.stroke(); g.globalAlpha = 1;
+  });
+  // tiles in flight
+  flyers.forEach(f => {
+    const k = Math.max(0, Math.min(1, (now - f.t0) / f.dur)); if (k <= 0) return;
+    const e = k * k * (3 - 2 * k);
+    const x = f.a.x + (f.b.x - f.a.x) * e, y = f.a.y - f.ha + (f.b.y - f.hb - f.a.y + f.ha) * e - Math.sin(Math.PI * e) * size * 1.2;
+    if (k < 1) tile(x, y, f.col, size);
+  });
+  // clears: tiles pop up and fade
+  pops = pops.filter(p => now - p.t0 < 320);
+  pops.forEach(p => { const k = (now - p.t0) / 320; if (k < 0) return; tile(p.x, p.y - k * 40, p.col, size * (1 + k * .3), 1 - k); });
+  // tray
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(14, TRAY_Y - 70, W - 28, 140, 18); g.fill();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(11,84,134,.35)'; g.stroke();
+  offers && offers.forEach((st, i) => {
+    if (!st || (drag && drag.i === i)) return;
+    const s = Math.min(size, 26), x = trayX(i), y = TRAY_Y + st.length * s * .1;
+    if (picked === i) { hexPath(x, TRAY_Y + 4, s * 1.35); g.fillStyle = 'rgba(255,214,60,.55)'; g.fill(); }
+    stack(x, y, st, s, false);
+  });
+  if (drag && offers[drag.i]) stack(drag.x, drag.y, offers[drag.i], size, false);
+}
+
+/* ---------- loop / sizing ---------- */
+let scale = 1, dpr = 1;
+function fit() {
+  const avail = innerHeight - 150;
+  const w = Math.max(260, Math.min(480, innerWidth - 24, avail * W / H));
+  $('app').style.setProperty('--w', w + 'px');
+  const rect = cv.getBoundingClientRect();
+  scale = rect.width / W; dpr = Math.min(3, devicePixelRatio || 1);
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+}
+addEventListener('resize', fit);
+function frame(now) { draw(now); requestAnimationFrame(frame); }
+
+/* ---------- input: drag a stack onto the board, or tap a stack then tap a cell ---------- */
+function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+const LIFT = 46;   // the dragged stack floats above the finger
+function trayHit(p) {
+  if (p.y < TRAY_Y - 70) return -1;
+  const i = Math.floor(p.x / (W / 3)); return offers[i] ? i : -1;
+}
+cv.addEventListener('pointerdown', e => {
+  if (busy || over || !started) return;
+  const p = pt(e), i = trayHit(p);
+  if (i >= 0) { drag = { i, x: p.x, y: p.y - LIFT, sx: p.x, sy: p.y, moved: false }; cv.setPointerCapture(e.pointerId); ensureAudio(); return; }
+  if (picked >= 0) { const c = cellAt(p.x, p.y); if (c && !c.st.length && !c.gate) place(picked, c); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = pt(e);
+  if (drag) {
+    drag.x = p.x; drag.y = p.y - LIFT;
+    if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 8) drag.moved = true;
+    const c = cellAt(drag.x, drag.y); hover = c && !c.st.length && !c.gate ? c : null;
+  } else if (picked >= 0 && e.pointerType === 'mouse') {
+    const c = cellAt(p.x, p.y); hover = c && !c.st.length && !c.gate ? c : null;
+  }
+});
+cv.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moved) { picked = picked === d.i ? -1 : d.i; hover = null; return; }   // a tap selects
+  const c = hover; hover = null;
+  if (c) place(d.i, c);
+});
+cv.addEventListener('pointercancel', () => { drag = null; hover = null; });
+
+$('rotL').onclick = () => { rot -= Math.PI / 3; };
+$('rotR').onclick = () => { rot += Math.PI / 3; };
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'Q') rot -= Math.PI / 3;
+  if (e.key === 'ArrowRight' || e.key === 'e' || e.key === 'E') rot += Math.PI / 3;
+});
+$('bNew').onclick = () => { if (!busy) { startLevel(); hideOverlay(); } };
+$('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF'; };
+
+/* ---------- overlay / toast ---------- */
+function showOverlay(html, onGo) { $('ovcard').innerHTML = html; $('ov').hidden = false; $('go').onclick = () => { ensureAudio(); onGo(); }; }
+function hideOverlay() { $('ov').hidden = true; }
+
+/* ---------- sound: the same soft water drops as Bubble Rain ---------- */
+function ensureAudio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state === 'suspended') ac.resume(); }
+let master = null;
+function out() {
+  if (master) return master;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.knee.value = 20;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = .5;
+  master = ac.createGain(); master.gain.value = .7;
+  master.connect(lp).connect(comp).connect(ac.destination);
+  return master;
+}
+function bloop(f, vol = .2, len = .09, delay = 0, bend = 1.9) {
+  if (!soundOn || !ac) return;
+  try {
+    const t = ac.currentTime + delay, ff = f * .72, bb = 1 + (bend - 1) * .6;
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(ff, t); o.frequency.exponentialRampToValueAtTime(ff * bb, t + len * .8);
+    const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + .018);
+    gn.gain.exponentialRampToValueAtTime(0.0005, t + len + .04);
+    o.connect(gn).connect(out()); o.start(t); o.stop(t + len + .08);
+  } catch (e) {}
+}
+/* crisp "clack": a very short band of noise plus a tiny tonal tick, like tiles tapping together.
+   it goes through the same soft master, with the top end cut so it stays crisp but not shrill */
+let noiseBuf = null;
+function clack(f = 3000, vol = .3, len = .028, delay = 0) {
+  if (!soundOn || !ac) return;
+  try {
+    const t = ac.currentTime + delay;
+    if (!noiseBuf) { const n = Math.floor(ac.sampleRate * .06); noiseBuf = ac.createBuffer(1, n, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+    const src = ac.createBufferSource(); src.buffer = noiseBuf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 2.2;
+    const gn = ac.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(bp).connect(gn).connect(crisp()); src.start(t); src.stop(t + len + .01);
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f * .5, t); o.frequency.exponentialRampToValueAtTime(f * .32, t + .02);
+    const og = ac.createGain(); og.gain.setValueAtTime(vol * .6, t); og.gain.exponentialRampToValueAtTime(0.001, t + .03);
+    o.connect(og).connect(crisp()); o.start(t); o.stop(t + .04);
+  } catch (e) {}
+}
+let crispOut = null;
+function crisp() {
+  if (crispOut) return crispOut;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 4;
+  crispOut = ac.createGain(); crispOut.gain.value = .6;
+  crispOut.connect(lp).connect(comp).connect(ac.destination);
+  return crispOut;
+}
+const sfx = {
+  place: () => { clack(1800, .35, .035); clack(2600, .18, .02, .03); },            // a stack set down: tock-tick
+  slide: () => { clack(3200, .22, .022); clack(3800, .16, .018, .045); },          // tiles hopping over: tick-tick (once per move, not per tile)
+  clear: () => { [0, .05, .1, .15].forEach((d, i) => clack(2800 + i * 500, .24, .025, d)); },   // a quick crisp rattle
+  win:   () => { [0, .08, .16, .24, .36].forEach((d, i) => clack(2200 + i * 400, .26, .03, d)); },
+  thaw:  () => { clack(4200, .2, .03); clack(3400, .18, .03, .04); clack(2600, .16, .04, .09); },   // ice cracking
+  over:  () => { clack(900, .35, .06); clack(700, .3, .08, .12); },
+};
+
+/* ---------- start ---------- */
+fit();
+let resumed = false;
+try { const p = JSON.parse(localStorage.getItem('hex-progress')); if (p && p.level >= 1) { level = p.level | 0; score = Math.max(0, p.score | 0); kind = KINDS.includes(p.kind) ? p.kind : pickKind('normal'); resumed = true; } } catch (e) {}
+// testing: hexstack.html#aba (or #mirror, #holes, #normal) jumps straight into that kind of level
+const forced = location.hash.slice(1);
+if (KINDS.includes(forced)) { kind = forced; level = Math.max(level, 4); started = true; startLevel(false); }
+else {
+  if (resumed) startLevel(); else newGame();
+  showOverlay(`<h2>游戏须知</h2><p style="text-align:left">把下面的六角块拖到空格子上（也可以先点一下块，再点格子）。挨着的格子顶上颜色相同，就会叠到一起；同一种颜色在顶上叠满 ${CLEAR_AT} 块就会消掉。消够数量进入下一关，格子全满就结束。</p>
+  <button class="ctl primary" id="go">START GAME</button>`, () => { started = true; hideOverlay(); });
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
