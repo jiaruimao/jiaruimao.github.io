@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://jiaruimao.github.io/img/profile.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Jersey+20&family=Redaction+35:wght@400;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Jersey+20&family=Redaction+35:wght@400;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700&family=IBM+Plex+Mono:wght@400;500&family=Audiowide&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    SAM NGUYEN — PERSONAL ACADEMIC SITE
@@ -719,6 +719,18 @@ a.ext-link:hover {
 }
 
 
+/* ---- Beyond the Lab: orange news strip for the arcade (same look as the arcade page's bar) ---- */
+.arcade-news { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 26px; padding: 6px 16px;
+  border-radius: 0 0 0 14px; background: #ff4a1c; color: #fff; text-decoration: none; overflow: hidden; white-space: nowrap; transition: filter .15s, transform .15s; }
+.arcade-news .msg { font-family: 'Audiowide', sans-serif; font-size: clamp(.8rem, 1.3vw, 1.05rem); letter-spacing: .14em; }
+.arcade-news .star { font-family: 'IBM Plex Sans', sans-serif; font-size: 1rem; color: #ffe14a; animation: arcadeTwinkle 1.4s steps(1) infinite; }
+.arcade-news .star.r { animation-delay: .7s; }
+.arcade-news:hover { filter: brightness(1.08); transform: translateX(3px); }
+.arcade-news:focus-visible { outline: 3px solid #27187E; outline-offset: 3px; }
+@keyframes arcadeTwinkle { 0% { opacity: 1; } 50% { opacity: .35; } }
+@media (max-width: 520px) { .arcade-news { gap: 8px; } .arcade-news .msg { letter-spacing: .06em; } }
+@media (prefers-reduced-motion: reduce) { .arcade-news .star { animation: none; } }
+
 /* ---- Beyond the Lab card deck ---- */
 .lab-deck { display:flex; justify-content:center; align-items:flex-start; padding:18px 0 26px; }
 .lab-card { position:relative; background:none; border:0; padding:0; cursor:pointer; width:215px; flex:0 0 auto;
@@ -928,6 +940,7 @@ html[data-theme="day"] #bg-layer pre.ascii-brain {
 
   <!-- ========== NEWS ========== -->
   <section id="news">
+    <a class="arcade-news" href="games.html"><span class="star" aria-hidden="true">&#9734;&#24417;</span><span class="msg">GAMING ARCADE PUBLISHED</span><span class="star r" aria-hidden="true">&#12511;&#9734;</span></a>
     <h2>CV Highlights</h2>
     <div class="news-filters">
       <button class="filter-btn active" data-filter="all">All</button>

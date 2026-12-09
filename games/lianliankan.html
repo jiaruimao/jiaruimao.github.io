@@ -178,11 +178,14 @@ button.ctl.px { font-family: var(--num); font-size: 1.05rem; letter-spacing: .06
     <button class="ctl" id="bPause" type="button">暂停</button>
     <button class="ctl" id="bSound" type="button">音效：开</button>
     <button class="ctl" id="bNew" type="button">重新开始</button>
+    <button class="ctl" id="bEnd" type="button">END</button>
   </div>
 </div>
 
+<script src="scores.js"></script>
 <script>
 (() => {
+const T = (en, zh) => (window.Arcade && Arcade.lang === 'zh') ? zh : en;   // game text in English or Chinese (switch on the Arcade page)
 const FACES = ['🍎','🍊','🍋','🍉','🍇','🍓','🍑','🍒','🥝','🍍','🥥','🍌','🍐','🫐','🥕','🌽','🍄','🌶️',
   '🥭','🍈','🍅','🍆','🥑','🥦','🥬','🥒','🫑','🧄','🧅','🥔','🍠','🥜','🌰','🫒','🍏'];
 const $ = id => document.getElementById(id);
@@ -224,7 +227,7 @@ function pixelize(ch) {
 }
 const SPR = FACES.map(pixelize);
 const LAST = 10;
-const MODE_NAME = { none: '无变化', down: '向下掉落', left: '向左靠拢', up: '向上靠拢', right: '向右靠拢', out: '左右分开' };
+const MODE_NAME = { none: T('NO SHIFT', '无变化'), down: T('FALL DOWN', '向下掉落'), left: T('SLIDE LEFT', '向左靠拢'), up: T('SLIDE UP', '向上靠拢'), right: T('SLIDE RIGHT', '向右靠拢'), out: T('SPLIT APART', '左右分开') };
 const modeFor = lv => lv <= 5 ? 'none' : ['down', 'left', 'up', 'right', 'out'][(lv - 6) % 5];
 function gravity() {
   const m = modeFor(level); if (m === 'none') return;
@@ -407,8 +410,8 @@ function clear(a, b, path) {
   score += 10 + combo * 5;
   if ((combo + 1) % 3 === 0) {
     timeLeft = Math.min(timeMax, timeLeft + 3);
-    toast(`连击 ×${combo + 1}`);
-  } else if (combo >= 1) toast(`连击 ×${combo + 1}`);
+    toast(`${T('COMBO', '连击')} ×${combo + 1}`);
+  } else if (combo >= 1) toast(`${T('COMBO', '连击')} ×${combo + 1}`);
   hit();
   setTimeout(() => {
     svg.innerHTML = '';
@@ -440,17 +443,30 @@ function win() {
   over = true; clearInterval(tick);
   const bonus = Math.ceil(timeLeft) * 2; score += bonus; saveBest(); hud();
   beep(784, 0.15); setTimeout(() => beep(1046, 0.25), 150);
-  if (level >= LAST) return showOverlay(`<h2>全部 ${LAST} 关通关</h2><p>果园清空了。</p><div class="big">${score}</div>
-    <button class="ctl primary" id="go">从第 1 关再玩</button>`, newGame);
+  if (level >= LAST) {
+    showOverlay(`<h2>${T(`ALL ${LAST} ROUNDS CLEAR`, `全部 ${LAST} 关通关`)}</h2><p>${T('The orchard is empty.', '果园清空了。')}</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">${T('PLAY AGAIN FROM ROUND 1', '从第 1 关再玩')}</button>`, newGame);
+    if (window.Arcade) Arcade.offer('lianliankan', score, LAST);
+    return;
+  }
   showOverlay(`<h2>ROUND ${level}</h2><p>Time bonus +${bonus}</p><div class="big">${score}</div>
     <button class="ctl primary" id="go">NEXT</button>`, () => { level++; startLevel(); });
 }
 function lose() {
   over = true; clearInterval(tick); saveBest();
   beep(220, 0.3);
-  showOverlay(`<h2>时间到</h2><p>停在第 ${level} 关，还剩 ${left / 2} 对</p><div class="big">${score}</div>
-    <button class="ctl primary" id="go">本关重来</button><button class="ctl" id="go2">从第 1 关开始</button>`, () => { score = 0; startLevel(); });
+  showOverlay(`<h2>${T('TIME UP', '时间到')}</h2><p>${T(`Stopped at round ${level}, ${left / 2} pairs left`, `停在第 ${level} 关，还剩 ${left / 2} 对`)}</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">${T('RETRY ROUND', '本关重来')}</button><button class="ctl" id="go2">${T('START FROM ROUND 1', '从第 1 关开始')}</button>`, () => { score = 0; startLevel(); });
   $('go2').onclick = newGame;
+  if (window.Arcade) Arcade.offer('lianliankan', score, level);
+}
+/* END button: stop here and keep the score */
+function endGame() {
+  if (over) return;
+  over = true; clearInterval(tick); saveBest(); paused = false; $('bPause').textContent = T('PAUSE', '暂停');
+  showOverlay(`<h2>${T('GAME ENDED', '游戏结束')}</h2><p>${T(`Reached round ${level}`, `打到第 ${level} 关`)}</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">${T('NEW GAME', '再来一局')}</button>`, newGame);
+  if (window.Arcade) Arcade.offer('lianliankan', score, level);
 }
 function newGame() { level = 1; score = 0; startLevel(); }
 function saveBest() { if (score > best) { best = score; try { localStorage.setItem('llk-best', best); } catch (e) {} } }
@@ -487,13 +503,17 @@ $('bHint').onclick = () => {
 $('bShuf').onclick = () => { if (shuffles <= 0 || paused || over || busy) return; shuffles--; doShuffle(); hud(); beep(440, 0.1); };
 $('bPause').onclick = () => {
   if (over) return;
-  paused = !paused; $('bPause').textContent = paused ? '继续' : '暂停';
+  paused = !paused; $('bPause').textContent = paused ? T('RESUME', '继续') : T('PAUSE', '暂停');
   boardEl.classList.toggle('covered', paused);
   if (paused) showOverlay(`<h2 class="px">PAUSED</h2><button class="ctl primary px" id="go">RESUME</button>`, () => $('bPause').click());
   else hideOverlay();
 };
-$('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = '音效：' + (soundOn ? '开' : '关'); };
-$('bNew').onclick = () => { $('bPause').textContent = '暂停'; newGame(); };
+$('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = soundOn ? T('SOUND ON', '音效：开') : T('SOUND OFF', '音效：关'); };
+$('bNew').onclick = () => { $('bPause').textContent = T('PAUSE', '暂停'); newGame(); };
+/* button labels in the chosen language */
+$('bHint').firstChild.textContent = T('HINT ', '提示 '); $('bShuf').firstChild.textContent = T('SHUFFLE ', '重排 ');
+$('bPause').textContent = T('PAUSE', '暂停'); $('bSound').textContent = T('SOUND ON', '音效：开'); $('bNew').textContent = T('RESTART', '重新开始'); $('bEnd').textContent = T('END', '结束');
+$('bEnd').onclick = endGame;
 
 /* clear sound: two soft marimba notes, same every time */
 function hit() {
@@ -519,7 +539,7 @@ function beep(f, d, vol = 0.08, delay = 0) {
 
 if (loadProgress()) startLevel(); else newGame();
 paused = true; boardEl.classList.add('covered');
-showOverlay(`<h2>游戏须知</h2><p style="text-align:left">点两个相同的水果，若能用不超过两个拐角的线连起来（线可以绕到棋盘外圈），就会消掉。连续 3 秒内消除算连击，加分更多；每连击 3 次，倒计时加 3 秒。</p>
+showOverlay(`<h2>${T('HOW TO PLAY', '游戏须知')}</h2><p style="text-align:left">${T('Tap two matching fruits. If a line with no more than two turns can join them (it may run around the outside of the board), they disappear. Matches within 3 seconds of each other make a combo worth more points; every 3rd combo adds 3 seconds to the clock.', '点两个相同的水果，若能用不超过两个拐角的线连起来（线可以绕到棋盘外圈），就会消掉。连续 3 秒内消除算连击，加分更多；每连击 3 次，倒计时加 3 秒。')}</p>
   <button class="ctl primary" id="go">START GAME</button>`, () => { paused = false; boardEl.classList.remove('covered'); hideOverlay(); });
 })();
 </script>

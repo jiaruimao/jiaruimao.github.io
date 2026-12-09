@@ -95,6 +95,7 @@ canvas { display: block; width: 100%; aspect-ratio: 400 / 720; touch-action: non
     <div class="btns">
       <button class="ctl" id="bPause" type="button">PAUSE</button>
       <button class="ctl" id="bSound" type="button">SOUND ON</button>
+      <button class="ctl" id="bEnd" type="button">END</button>
     </div>
   </div>
   <header>
@@ -112,8 +113,10 @@ canvas { display: block; width: 100%; aspect-ratio: 400 / 720; touch-action: non
   </div>
 </div>
 
+<script src="scores.js"></script>
 <script>
 (function () {
+const T = (en, zh) => (window.Arcade && Arcade.lang === 'zh') ? zh : en;   // game text in English or Chinese (switch on the Arcade page)
 const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d');
 
@@ -128,14 +131,15 @@ const COLORS = ['#ff4b4b', '#3a7bff', '#33c75a', '#ff8cc8', '#ffd21f', '#9a5cff'
 const UNLOCK = [0, 0, 0, 250, 600, 1000, 1500];   // balls popped before each colour joins
 /* special balls (never stick to the board) */
 const RAINBOW = 7, HOLE = 8;
-const RAINBOW_EVERY = 1500;  // points
+const RAINBOW_EVERY = 75;    // points (≈150 balls)
+const PER_BALL = 0.5;        // 50 points per 100 balls
 const HOLE_COMBO = 5;        // clearing shots in a row
 const HOLE_REACH = D;   // a black hole eats every ball whose centre comes this close to its path
 
 let rows, baseY, shot, queue, aim, fx, popped, score, best = 0, over, paused, started, soundOn = true, ac = null;
 let activeN = 3, keys = {}, combo = 0, nextRainbow = RAINBOW_EVERY, startCount = 100;
 const REFILL_SPEED = 45;   // px/s while the board has fewer than startCount balls
-try { best = +localStorage.getItem('bubble-best') || 0; } catch (e) {}
+try { best = +localStorage.getItem('bubble-best-v2') || 0; } catch (e) {}
 
 const cols = odd => odd ? 9 : 10;
 const parity = j => rows[0].odd ^ (j & 1);
@@ -143,7 +147,7 @@ const bx = (j, c) => R + c * D + (parity(j) ? R : 0);
 const by = j => baseY + j * RH;
 const rnd = n => Math.random() * n | 0;
 const randColor = () => rnd(activeN);
-const fallSpeed = () => 4;  // steady; difficulty comes from colours, not speed      // px per second
+const fallSpeed = () => activeN >= 7 ? 6 : activeN >= 6 ? 5 : 4;  // 4 px/s; 5 once purple joins; 6 once cyan (last colour) joins      // px per second
 const clumpChance = () => Math.max(0.08, 0.62 - popped * 0.0022);  // lower = messier rows
 
 /* ---------- ball sprites ---------- */
@@ -239,9 +243,10 @@ function newGame() {
   hud();
 }
 function hud() {
-  $('sc').textContent = score; $('pp').textContent = popped; $('best').textContent = Math.max(best, score);
+  $('sc').textContent = shown(); $('pp').textContent = popped; $('best').textContent = Math.max(best, shown());
 }
-function saveBest() { if (score > best) { best = score; try { localStorage.setItem('bubble-best', best); } catch (e) {} } }
+const shown = () => Math.ceil(score - 1e-9);   // score is kept exact; shown rounded up
+function saveBest() { if (shown() > best) { best = shown(); try { localStorage.setItem('bubble-best-v2', best); } catch (e) {} } }
 
 function fire() {
   if (shot || over || paused || !started) return;
@@ -335,17 +340,21 @@ function award(n) {
   trim();
   const before = activeN;
   popped += n + dropped;
-  score += n * 10 + dropped * 20 + (dropped ? dropped * dropped * 5 : 0);
+  // every ball that leaves (popped or dropped) is worth 0.5; each full 3 of combo scales it by another ×1.1
+  score += (n + dropped) * PER_BALL * Math.pow(1.1, Math.floor(combo / 3));
   while (activeN < COLORS.length && popped >= UNLOCK[activeN]) activeN++;
   if (activeN > before) toast(`NEW COLOR<i style="background:${COLORS[activeN - 1]}"></i>`);
   while (score >= nextRainbow) { nextRainbow += RAINBOW_EVERY; giveSpecial(RAINBOW, 'RAINBOW BALL!'); }
   saveBest(); hud();
 }
 
-function lose() {
-  over = true; saveBest(); hud(); sfx.over();
-  showOverlay(`<h2>GAME OVER</h2><p>Popped ${popped} bubbles</p><div class="big">${score}</div>
-    <button class="ctl primary" id="go">RETRY</button>`, () => { newGame(); hideOverlay(); });
+/* manual = the player pressed END */
+function lose(manual) {
+  over = true; saveBest(); hud(); if (!manual) sfx.over();
+  showOverlay(`<h2>${manual ? T('GAME ENDED', '游戏结束') : 'GAME OVER'}</h2><p>${T(`Popped ${popped} bubbles`, `消掉了 ${popped} 个球`)}</p><div class="big">${shown()}</div>
+    <button class="ctl primary" id="go">${T('NEW GAME', '再来一局')}</button>`, () => { newGame(); hideOverlay(); });
+  // the leaderboard "level" for Bubble Rain is how many extra colours have joined
+  if (window.Arcade) Arcade.offer('bubble', shown(), activeN - 2);
 }
 
 /* ---------- loop ---------- */
@@ -507,6 +516,8 @@ function togglePause(force) {
   else hideOverlay();
 }
 $('bPause').onclick = () => togglePause();
+$('bEnd').textContent = T('END', '结束');
+$('bEnd').onclick = () => { if (over || !started) return; paused = false; $('bPause').textContent = 'PAUSE'; lose(true); };
 $('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF'; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && started && !over && !paused) togglePause(true); });
 
@@ -603,7 +614,7 @@ const sfx = {
 /* ---------- start ---------- */
 fit();
 newGame();
-showOverlay(`<h2>游戏须知</h2><p style="text-align:left">瞄准后点击（手机上松手）发射。三个及以上同色连在一起就会消掉，没挂住的球会一起掉下来。球可以在两侧墙上反弹。上方的球会慢慢往下压，碰到红色虚线就结束。消得越多，颜色越多。</p>
+showOverlay(`<h2>${T('HOW TO PLAY', '游戏须知')}</h2><p style="text-align:left">${T('Aim and click (on a phone, let go) to shoot. Three or more of one colour touching will pop, and any balls left hanging fall with them. Balls bounce off the side walls. The balls above slowly push down; the game ends when they reach the red dashed line. The more you pop, the more colours join in.', '瞄准后点击（手机上松手）发射。三个及以上同色连在一起就会消掉，没挂住的球会一起掉下来。球可以在两侧墙上反弹。上方的球会慢慢往下压，碰到红色虚线就结束。消得越多，颜色越多。')}</p>
   <button class="ctl primary" id="go">START GAME</button>`, () => { started = true; hideOverlay(); });
 requestAnimationFrame(frame);
 })();

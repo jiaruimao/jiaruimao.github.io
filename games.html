@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Audiowide&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+SC&text=%E4%B8%AD&display=swap" rel="stylesheet">
 <style>
 /* site palette */
 :root { --navy:#27187E; --blue:#74A2FC; --blue-d:#5f8df0; --accent:#FF5E00; --frame:#B0C6FF; --mist:#dbe5ff; --edge: clamp(16px, 2.5vw, 40px); }
@@ -57,7 +58,40 @@ body {
   box-shadow: 4px 4px 0 var(--navy); animation: peek .28s cubic-bezier(.3,1.5,.5,1); display: block; text-decoration: none; }
 .peek::before { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right-color: var(--navy); border-left: 0; width: 0; }
 @keyframes peek { from { opacity: 0; transform: translateY(-50%) translateX(-14px) scale(.6); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
-.peek .art { width: 100%; height: 100%; display: block; object-fit: cover; }
+.peek .art { width: 100%; aspect-ratio: 1; display: block; object-fit: cover; }
+/* score ranking on the right half, one table per selected game */
+.stage { align-self: center; justify-self: end; margin-right: var(--edge); width: min(calc(50vw - 15vw - 70px), 560px); padding: 4vh 0; color: var(--navy); }   /* clear of the pop-out preview */
+.rank h2 { font-family: 'Jersey 20', sans-serif; font-weight: 400; font-size: clamp(2.2rem, 3.6vw, 3.4rem); line-height: 1; letter-spacing: .08em; text-align: center; }
+.rank .game { font-family: 'Audiowide', sans-serif; font-size: clamp(.85rem, 1.2vw, 1.05rem); text-align: center; margin: .6vh 0 2.4vh; opacity: .7; letter-spacing: .04em; }
+.rank table { width: 100%; border-collapse: collapse; font-family: 'Jersey 20', sans-serif; font-size: clamp(1.3rem, 1.9vw, 2rem); line-height: 1; letter-spacing: .06em; }
+.rank th { font-weight: 400; padding: 0 6px 1.6vh; text-align: left; }
+.rank td { padding: .9vh 6px; white-space: nowrap; }
+.rank .r { text-align: right; } .rank .c { text-align: center; }
+.rank td.nm { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; font-family: 'Jersey 20', 'WDXL Lubrifont SC', sans-serif; }
+.rank tr.empty td { opacity: .3; }
+.rank .note { text-align: center; margin-top: 1.6vh; font-size: .85rem; opacity: .6; }
+/* language switch: a sliding toggle at the right end of the bottom bar */
+.bar2 { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 6px var(--edge) 6px 16px; position: relative; z-index: 1; color: #fff; }
+.bar2 .k { font-size: 1.3rem; opacity: .85; }
+.lswitch { position: relative; width: 86px; height: 34px; border-radius: 999px; border: 2px solid #fff; cursor: pointer; padding: 0; overflow: hidden;
+  background: linear-gradient(180deg, #b9cfff 0%, var(--blue) 48%, var(--blue-d) 52%, var(--blue) 100%);
+  box-shadow: 3px 3px 0 rgba(10,6,50,.55); transition: transform .15s, box-shadow .15s; }
+/* glossy top highlight, like the selected game row */
+.lswitch::before { content: ""; position: absolute; left: 6px; right: 6px; top: 2px; height: 40%; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.1)); pointer-events: none; z-index: 1; }
+.lswitch::after { content: ""; position: absolute; inset: 0; border-radius: 999px; opacity: 0; transition: opacity .25s;
+  background: linear-gradient(180deg, #ffb27a 0%, #ff7a2e 48%, var(--accent) 52%, #ff7a2e 100%); }
+.lswitch:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(10,6,50,.55); }
+.lswitch:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(10,6,50,.55); }
+.lswitch .knob { position: absolute; z-index: 2; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--navy);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffffff 35%, #dbe5ff 75%, #b0c6ff 100%);
+  transition: left .28s cubic-bezier(.3,1.5,.5,1); }
+.lswitch .txt { position: absolute; z-index: 2; top: 50%; right: 11px; transform: translateY(-48%); color: #fff;
+  font-family: 'Jersey 20', sans-serif; font-size: 1.45rem; line-height: 1; letter-spacing: .06em; text-shadow: 1px 1px 0 var(--navy); }
+.lswitch[aria-checked="true"]::after { opacity: 1; }
+.lswitch[aria-checked="true"] .knob { left: calc(100% - 27px); }
+.lswitch[aria-checked="true"] .txt { right: auto; left: 16px; font-family: 'WDXL Lubrifont SC', 'Jersey 20', sans-serif; font-size: 1.25rem; letter-spacing: 0; transform: translateY(-50%); }
+.lswitch:focus-visible { outline: 3px solid #ffe14a; outline-offset: 3px; }
 .peek .soonart { width: 100%; height: 100%; display: grid; place-items: center; background: var(--mist); font-family: 'Jersey 20', sans-serif; font-size: 4.5rem; line-height: 1; color: var(--blue-d); }
 
 /* two bottom bars */
@@ -85,6 +119,7 @@ body {
   .list li { width: calc(100% - 120px - var(--i) * 4%); min-width: 55%; }
   .peek { left: calc(100% + 12px); width: 100px; }
   .bar2 { padding: 8px 14px; }
+  .stage { justify-self: center; margin: 0 auto; width: 92%; }
   .bar1 .msg { letter-spacing: .06em; }
 }
 </style>
@@ -94,12 +129,12 @@ body {
     <nav class="menu">
       <div class="cat open"><span class="label">Arcade</span></div>
       <ul class="list" id="list">
-        <li style="--i:0"><button class="item on" data-href="games/lianliankan.html" data-art="img/lab/card5_games.svg" aria-current="true"><span class="no">01</span><span class="name">Veggie Link Up</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
-        <li style="--i:1"><button class="item" data-href="games/bubble.html" data-art="img/lab/card6_bubble.svg"><span class="no">02</span><span class="name">Bubble Rain</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
-        <li style="--i:2"><button class="item" data-href="games/hexstack.html" data-art="img/lab/card7_hex.svg"><span class="no">03</span><span class="name">Hex Stack</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
+        <li style="--i:0"><button class="item on" data-game="lianliankan" data-href="games/lianliankan.html" data-art="img/lab/card5_games.svg" aria-current="true"><span class="no">01</span><span class="name">Veggie Link Up</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
+        <li style="--i:1"><button class="item" data-game="bubble" data-href="games/bubble.html" data-art="img/lab/card6_bubble.svg"><span class="no">02</span><span class="name">Bubble Rain</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
+        <li style="--i:2"><button class="item" data-game="hexstack" data-href="games/hexstack.html" data-art="img/lab/card7_hex.svg"><span class="no">03</span><span class="name">Hex Stack</span><span class="go" aria-hidden="true">&rarr;</span></button></li>
       </ul>
     </nav>
-    <div class="stage" aria-hidden="true"></div>
+    <section class="stage rank" id="rank" aria-live="polite"></section>
   </main>
 
   <footer class="bottom">
@@ -108,14 +143,46 @@ body {
       <a class="back" href="index.html"><span class="x" aria-hidden="true">&times;</span>Main page</a>
     </div>
     <div class="bar1"><span class="star" aria-hidden="true">&#9734;&#24417;</span><span class="msg">YOUR PERSONAL BRAIN ROT</span><span class="star r" aria-hidden="true">&#12511;&#9734;</span></div>
-    <div class="bar2"></div>
+    <div class="bar2 pix"><span class="k">Game text</span><button class="lswitch" type="button" role="switch" aria-checked="false" aria-label="Game text in Chinese"><span class="knob"></span><span class="txt">ENG</span></button></div>
   </footer>
 
 
+<script src="games/scores.js"></script>
 <script>
 (function () {
 
   const items = [...document.querySelectorAll('.item')];
+  /* 排行榜: top 5 per game from the shared leaderboard */
+  let scores = null, lbDown = false;
+  const T = (en, zh) => window.Arcade ? Arcade.T(en, zh) : en;
+  /* ENG / 中文 for the games' text; English unless switched */
+  const sw = document.querySelector('.lswitch');
+  const markLang = () => { const zh = window.Arcade && Arcade.lang === 'zh'; sw.setAttribute('aria-checked', String(zh)); sw.querySelector('.txt').textContent = zh ? '中' : 'ENG'; };
+  sw.addEventListener('click', () => { if (window.Arcade) Arcade.setLang(Arcade.lang === 'zh' ? 'en' : 'zh'); markLang(); redraw(); });
+  markLang();
+  const ORD = ['1ST', '2ND', '3RD', '4TH', '5TH'];
+  function ranking(it) {
+    const box = document.getElementById('rank'); box.textContent = '';
+    const game = it && it.dataset.game; if (!game) return;
+    const list = (scores && scores[game]) || [];
+    const h = document.createElement('h2'); h.textContent = T('SCORE RANKING', '排行榜');
+    const sub = document.createElement('p'); sub.className = 'game'; sub.textContent = it.querySelector('.name').textContent;
+    const tb = document.createElement('table');
+    tb.innerHTML = `<thead><tr><th>${T('RANK', '名次')}</th><th>${T('NAME', '名字')}</th><th class="c">${T('LEVEL', '关卡')}</th><th class="r">${T('SCORE', '分数')}</th></tr></thead><tbody></tbody>`;
+    const body = tb.querySelector('tbody');
+    for (let i = 0; i < 5; i++) {
+      const e = list[i], tr = document.createElement('tr');
+      if (!e) tr.className = 'empty';
+      [[ORD[i], ''], [e ? e.name : '---', 'nm'], [e ? (e.level || 1) : '-', 'c'], [e ? e.score : '-----', 'r']].forEach(([v, c]) => {
+        const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    }
+    box.append(h, sub, tb);
+    if (lbDown || !scores) { const n = document.createElement('p'); n.className = 'note'; n.textContent = lbDown ? T('Ranking offline', '排行榜暂时连不上') : '…'; box.appendChild(n); }
+  }
+  function redraw() { ranking(items.find(x => x.classList.contains('on'))); }
+  if (window.Arcade) Arcade.all().then(d => { scores = d; redraw(); }).catch(() => { lbDown = true; redraw(); });
   let peek = null;
   function showPeek(it) {
     if (peek) peek.remove();
@@ -132,7 +199,7 @@ body {
   function select(it) {
     if (it.classList.contains('on')) { if (it.dataset.href) location.href = it.dataset.href; return; }
     items.forEach(x => { x.classList.toggle('on', x === it); x.toggleAttribute('aria-current', x === it); });
-    showPeek(it);
+    showPeek(it); ranking(it);
   }
   items.forEach(it => it.addEventListener('click', () => select(it)));
   document.addEventListener('keydown', e => {
@@ -142,7 +209,7 @@ body {
     const n = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
     select(n); n.focus();
   });
-  showPeek(items[0]);
+  showPeek(items[0]); ranking(items[0]);
 })();
 </script>
 </body>

@@ -93,6 +93,7 @@ canvas { display: block; width: 100%; aspect-ratio: 420 / 680; touch-action: non
     <div class="btns">
       <button class="ctl" id="bNew" type="button">RESTART</button>
       <button class="ctl" id="bSound" type="button">SOUND ON</button>
+      <button class="ctl" id="bEnd" type="button">END</button>
     </div>
   </div>
   <header>
@@ -113,8 +114,10 @@ canvas { display: block; width: 100%; aspect-ratio: 420 / 680; touch-action: non
   </div>
 </div>
 
+<script src="scores.js"></script>
 <script>
 (function () {
+const T = (en, zh) => (window.Arcade && Arcade.lang === 'zh') ? zh : en;   // game text in English or Chinese (switch on the Arcade page)
 const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d');
 
@@ -148,7 +151,7 @@ function pickKind(prev) {
   let k; do k = KINDS[rnd(KINDS.length)]; while (k === prev); return k;
 }
 const mirror = (q, r) => ({ q: -q - r, r });   // flip left-right on the screen
-const MAX_H = .9;                             // tallest a stack is drawn, in hex sizes; taller stacks squash
+const MAX_H = .5;                             // tallest a stack is drawn, in hex sizes; taller stacks squash
 const tt = (len, s = size) => Math.min(s * .2, s * MAX_H / Math.max(1, len - 1));   // per-tile lift in a stack of len
 
 /* ---------- board ---------- */
@@ -383,10 +386,19 @@ function win() {
 }
 function lose() {
   over = true; saveBest(); sfx.over();
-  showOverlay(`<h2>满了</h2><p>停在第 ${level} 关</p><div class="big">${score}</div>
-    <button class="ctl primary" id="go">本关重来</button><button class="ctl" id="go2">从第 1 关开始</button>`,
+  showOverlay(`<h2>${T('BOARD FULL', '满了')}</h2><p>${T(`Stopped at level ${level}`, `停在第 ${level} 关`)}</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">${T('RETRY LEVEL', '本关重来')}</button><button class="ctl" id="go2">${T('START FROM LEVEL 1', '从第 1 关开始')}</button>`,
     () => { startLevel(); hideOverlay(); });
   $('go2').onclick = () => { newGame(); hideOverlay(); };
+  if (window.Arcade) Arcade.offer('hexstack', score, level);
+}
+/* END button: stop here and keep the score */
+function endGame() {
+  if (over || busy || !started) return;
+  over = true; saveBest();
+  showOverlay(`<h2>${T('GAME ENDED', '游戏结束')}</h2><p>${T(`Reached level ${level}`, `打到第 ${level} 关`)}</p><div class="big">${score}</div>
+    <button class="ctl primary" id="go">${T('NEW GAME', '再来一局')}</button>`, () => { newGame(); hideOverlay(); });
+  if (window.Arcade) Arcade.offer('hexstack', score, level);
 }
 
 /* ---------- drawing ---------- */
@@ -558,6 +570,8 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'e' || e.key === 'E') rot += Math.PI / 3;
 });
 $('bNew').onclick = () => { if (!busy) { startLevel(); hideOverlay(); } };
+$('bEnd').textContent = T('END', '结束');
+$('bEnd').onclick = endGame;
 $('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = soundOn ? 'SOUND ON' : 'SOUND OFF'; };
 
 /* ---------- overlay / toast ---------- */
@@ -630,7 +644,7 @@ const forced = location.hash.slice(1);
 if (KINDS.includes(forced)) { kind = forced; level = Math.max(level, 4); started = true; startLevel(false); }
 else {
   if (resumed) startLevel(); else newGame();
-  showOverlay(`<h2>游戏须知</h2><p style="text-align:left">把下面的六角块拖到空格子上（也可以先点一下块，再点格子）。挨着的格子顶上颜色相同，就会叠到一起；同一种颜色在顶上叠满 ${CLEAR_AT} 块就会消掉。消够数量进入下一关，格子全满就结束。</p>
+  showOverlay(`<h2>${T('HOW TO PLAY', '游戏须知')}</h2><p style="text-align:left">${T(`Drag a stack from the tray onto an empty cell (or tap a stack, then tap a cell). Neighbouring cells with the same top colour stack together; ${CLEAR_AT} or more of one colour on top clears. Clear enough tiles to reach the next level; the game ends when the board is full.`, `把下面的六角块拖到空格子上（也可以先点一下块，再点格子）。挨着的格子顶上颜色相同，就会叠到一起；同一种颜色在顶上叠满 ${CLEAR_AT} 块就会消掉。消够数量进入下一关，格子全满就结束。`)}</p>
   <button class="ctl primary" id="go">START GAME</button>`, () => { started = true; hideOverlay(); });
 }
 requestAnimationFrame(frame);
